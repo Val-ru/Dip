@@ -1,5 +1,41 @@
 GET http:/localhost:8000/
 
+### Регистрация ###
+http:/localhost:8000/user/registration
+
+### Авторизация ###
+http:/localhost:8000/login
+
+### Список товаров ###
+http:/localhost:8000/products-list/
+
+### Добавить в корзину ###
+http:/localhost:8000/add-basket/
+
+### Корзина ###
+http:/localhost:8000/get-basket/
+
+### Удалить корзину ###
+http:/localhost:8000/delete-basket/<int:id>/
+
+### Обновление прайса ###
+http:/localhost:8000/supplier-update/
+
+### Добавить контакт ###
+http:/localhost:8000/add-contact/
+
+### Контакты ###
+http:/localhost:8000/get-contact/
+
+### Удалить контакт ###
+http:/localhost:8000/delete-contact/<int:id>/
+
+### Подтверждение заказа ###
+http:/localhost:8000/order-confirmation/
+
+### Список заказов ###
+http:/localhost:8000/orders/
+
 ### Поиск по названию ###
 
 GET http:/localhost:8000/products-list/?find=Apple
