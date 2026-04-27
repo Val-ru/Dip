@@ -17,9 +17,22 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 
-from backend.views import SupplierUpdate
+from backend.views import SupplierUpdate, ProductListView, ConfirmOrderView, registration, product_view, delete_contact, \
+    add_contact, ContactListView, BasketListView, add_in_basket, delete_item, OrderListView, login_view
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('supplierUpdate/', SupplierUpdate.as_view())
+    path('user/registration', registration, name='регистрация'),
+    path('login/', login_view, name='авторизация'),
+    path('products-list/', ProductListView.as_view(), name='список товаров'),
+    path('product-search/<int:id>/', product_view),
+    path('add-basket/', add_in_basket),
+    path('get-basket/', BasketListView.as_view()),
+    path('delete-basket/<int:id>/', delete_item),
+    path('supplier-update/', SupplierUpdate.as_view(), name='обновление прайса'),
+    path('add-contact/', add_contact),
+    path('get-contact/', ContactListView.as_view()),
+    path('delete-contact/<int:id>/', delete_contact),
+    path('order-confirmation/', ConfirmOrderView.as_view(), name='подтверждение заказа'),
+    path('orders/', OrderListView.as_view()),
 ]

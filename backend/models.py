@@ -140,6 +140,7 @@ class Product(models.Model):
 
 
 class ProductInfo(models.Model):
+    DoesNotExist = None
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='prod_info')
     shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='prod_info')
 
@@ -151,6 +152,16 @@ class ProductInfo(models.Model):
     class Meta:
         verbose_name = 'Информация о продукте'
         verbose_name_plural = 'Вся информация о продуктах'
+
+class Basket(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='basket')
+    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='basket')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='basket')
+    quantity = models.IntegerField()
+
+    class Meta:
+        verbose_name = 'Корзина'
+        verbose_name_plural = 'Корзина с товарами'
 
 
 class Parameter(models.Model):

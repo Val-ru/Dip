@@ -1,0 +1,9 @@
+GET http:/localhost:8000/
+
+### Поиск по названию ###
+
+GET http:/localhost:8000/products-list/?find=Apple
+
+### Упорядочить по цене ###
+
+GET http:/localhost:8000/products-list/?ord=price
