@@ -160,24 +160,30 @@ class BasketListView(ListAPIView):
     # def get_basket(self):
     #     queryset = OrderItem.objects.select_related('')
 
+    def post(self, request):
+        serializer = BasketSerializer(data=request.data)
+        if serializer.is_valid():
+            basket = serializer.save()
+            return Response({'status': 'Added in basket', 'id': basket.id}, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-def add_in_basket(request):
-
-    if request.method == 'POST':
-        form = BasketSerializer(data=request.POST)
-
-        if form.is_valid():
-            form.save()
-            return redirect('/')
-        else:
-            return HTTP_400_BAD_REQUEST
-
-    else:
-        form = BasketSerializer()
-        context = {
-            'form': form
-        }
-        return render(request, 'create.html', context)
+# def add_in_basket(request):
+#
+#     if request.method == 'POST':
+#         form = BasketSerializer(data=request.POST)
+#
+#         if form.is_valid():
+#             form.save()
+#             return redirect('/')
+#         else:
+#             return HTTP_400_BAD_REQUEST
+#
+#     else:
+#         form = BasketSerializer()
+#         context = {
+#             'form': form
+#         }
+#         return render(request, 'create.html', context)
 
 
 def delete_item(request, id):
