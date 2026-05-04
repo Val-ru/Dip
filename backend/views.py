@@ -125,11 +125,11 @@ def product_view(request, id):
 class ProductSearchViewSet(ModelViewSet):
 
     serializer_class = ProductInfoSerializer
-    queryset = ProductInfo.objects.select_related('product', 'product__category', 'price')
+    queryset = ProductInfo.objects.select_related('product', 'product__category', 'shop')
 
     filter_backends = [SearchFilter, OrderingFilter]
-    search_fields = ['product', 'product__category']
-    ordering_fields = ['price']
+    search_fields = ['product__name', 'product__category__name', 'shop__name']
+    ordering_fields = ['price', 'quantity']
 
 
 class BasketListView(ListAPIView):
