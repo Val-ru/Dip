@@ -11,7 +11,7 @@ class ProductInfoSerializer(serializers.ModelSerializer):
 class BasketSerializer(serializers.ModelSerializer):
     class Meta:
         model = Basket
-        fields = ('id', 'product', 'shop', 'quantity')
+        fields = ('id', 'user', 'product', 'shop', 'quantity')
 
 
 class OrderSerializer(serializers.ModelSerializer):
@@ -23,4 +23,4 @@ class OrderSerializer(serializers.ModelSerializer):
 class ContactSerializer(serializers.ModelSerializer):
     class Meta:
         model = Contact
-        fields = ('id', 'type', 'user', 'city', 'phone')
+        fields = ('id', 'type', 'user', 'city', 'phone', 'street', 'house', 'structure', 'building', 'apartment')
