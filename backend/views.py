@@ -242,24 +242,32 @@ class ContactListView(ListAPIView):
         return queryset
 
 
-def add_contact(request):
+    def post(self, request):
+        serializer = self.serializer_class(data=request.data)
+        if serializer.is_valid():
+            contact = serializer.save()
+            return Response({'status': 'Added in contacts', 'id': contact.id}, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        
 
-    if request.method == 'POST':
-        form = ContactSerializer(data=request.POST)
-
-        if form.is_valid():
-            form.save()
-
-            return redirect('/')
-        else:
-            return HTTP_400_BAD_REQUEST
-
-    else:
-        form = ContactSerializer()
-        context = {
-            'form': form
-        }
-        return render(request, 'create.html', context)
+# def add_contact(request):
+#
+#     if request.method == 'POST':
+#         form = ContactSerializer(data=request.POST)
+#
+#         if form.is_valid():
+#             form.save()
+#
+#             return redirect('/')
+#         else:
+#             return HTTP_400_BAD_REQUEST
+#
+#     else:
+#         form = ContactSerializer()
+#         context = {
+#             'form': form
+#         }
+#         return render(request, 'create.html', context)
 
 def delete_contact(request, id):
     try:
