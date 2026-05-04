@@ -50,9 +50,8 @@ class SupplierUpdate(APIView):
                 product, _ = Product.objects.get_or_create(name=item['name'], category_id=item['category'])
                 product_info = ProductInfo.objects.create(
                     product_id=product.id,
-                    external_id=item['id'],
-                    model=item['model'],
-                    price=item['[price'],
+                    name=item['name'],
+                    price=item['price'],
                     price_rrc=item['price_rrc'],
                     quantity=item['quantity'],
                     shop_id=shop.id)
@@ -248,7 +247,7 @@ class ContactListView(ListAPIView):
             contact = serializer.save()
             return Response({'status': 'Added in contacts', 'id': contact.id}, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-        
+
 
 # def add_contact(request):
 #
