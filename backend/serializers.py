@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import ProductInfo, Order, Contact, Basket
+from .models import ProductInfo, Order, Contact, OrderItem, Shop
 
 
 class ProductInfoSerializer(serializers.ModelSerializer):
@@ -8,10 +8,92 @@ class ProductInfoSerializer(serializers.ModelSerializer):
         fields = ('id', 'product', 'shop', 'quantity', 'price', 'price_rrc')
 
 
-class BasketSerializer(serializers.ModelSerializer):
+class OrderItemSerializer(serializers.ModelSerializer):
+    product_name = serializers.CharField(source='product_info.product.name', read_only=True)
+    shop_name = serializers.CharField(source='shop.name', read_only=True)
+    price = serializers.DecimalField(source='product_info.price', max_digits=10, decimal_places=2, read_only=True)
+    total_price = serializers.SerializerMethodField()
+
     class Meta:
-        model = Basket
-        fields = ('id', 'user', 'product', 'shop', 'quantity')
+        model = OrderItem
+        fields = ('id', 'product_info', 'shop', 'product_name', 'shop_name', 'quantity', 'price', 'total_price')
+        read_only_fields = ('product_info', 'shop')
+
+    def get_total_price(self, obj):
+        return obj.total_price
+
+
+class BasketSerializer(serializers.ModelSerializer):
+    """Сериализатор для корзины"""
+    items = OrderItemSerializer(many=True, read_only=True, source='ordered_items')
+    total_price = serializers.SerializerMethodField()
+    total_items = serializers.SerializerMethodField()
+    status_display = serializers.CharField(source='get_status_display', read_only=True)
+
+    class Meta:
+        model = Order
+        fields = ('id', 'status', 'status_display', 'dt', 'items', 'total_price', 'total_items')
+
+    def get_total_price(self, obj):
+        return sum(item.total_price for item in obj.ordered_items.all())
+
+    def get_total_items(self, obj):
+        return sum(item.quantity for item in obj.ordered_items.all())
+
+
+class AddToBasketSerializer(serializers.Serializer):
+    """Сериализатор для добавления товара в корзину"""
+    product_info_id = serializers.IntegerField()
+    shop_id = serializers.IntegerField()
+    quantity = serializers.IntegerField(min_value=1)
+
+    def validate_product_info_id(self, value):
+        if not ProductInfo.objects.filter(id=value).exists():
+            raise serializers.ValidationError('Товар не найден')
+        return value
+
+    def validate_shop_id(self, value):
+        if not Shop.objects.filter(id=value).exists():
+            raise serializers.ValidationError('Магазин не найден')
+        return value
+
+
+class CheckoutSerializer(serializers.Serializer):
+    """Сериализатор для оформления заказа"""
+    contact_id = serializers.IntegerField()
+
+    def validate_contact_id(self, value):
+        user = self.context['request'].user
+        if not Contact.objects.filter(id=value, user=user).exists():
+            raise serializers.ValidationError('Контакт не найден или не принадлежит Вам')
+        return value
+
+
+class OrderHistorySerializer(serializers.ModelSerializer):
+    """Сериализатор для истории заказов"""
+    items = OrderItemSerializer(many=True, read_only=True, source='ordered_items')
+    total_price = serializers.SerializerMethodField()
+    status_display = serializers.CharField(source='get_status_display', read_only=True)
+    contact_phone = serializers.CharField(source='contact.phone', read_only=True, default=None)
+    contact_address = serializers.CharField(source='contact.address', read_only=True, default=None)
+
+    class Meta:
+        model = Order
+        fields = ('id', 'dt', 'status', 'status_display', 'items', 'total_price',
+                  'contact_phone', 'contact_address')
+
+    def get_total_price(self, obj):
+        return sum(item.total_price for item in obj.ordered_items.all())
+
+
+class UpdateBasketItemSerializer(serializers.Serializer):
+    """Сериализатор для обновления количества товара"""
+    quantity = serializers.IntegerField(min_value=1)
+
+    def validate_quantity(self, value):
+        if value <= 0:
+            raise serializers.ValidationError('Количество должно быть положительным')
+        return value
 
 
 class OrderSerializer(serializers.ModelSerializer):
