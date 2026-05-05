@@ -1,12 +1,17 @@
 import datetime
 import random
+from crypt import methods
+
 import yaml
 from django.contrib.auth import authenticate, login
 from django.contrib.auth.forms import UserCreationForm
+from django.db import transaction
 
 from django.shortcuts import render, redirect, get_object_or_404
-from rest_framework import status, generics
+from rest_framework import status, generics, viewsets
+from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter, OrderingFilter
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.generics import ListAPIView
 from rest_framework.status import HTTP_404_NOT_FOUND, HTTP_400_BAD_REQUEST
@@ -17,8 +22,9 @@ from yaml import Loader, SafeLoader, serialize
 
 from backend.forms import SignUpForm, LoginForm
 from backend.models import User, UserManager, Shop, Category, Product, ProductInfo, Parameter, ProductParameter, \
-    Contact, Order, OrderItem, Basket
-from backend.serializers import ProductInfoSerializer, BasketSerializer, OrderSerializer, ContactSerializer
+    Contact, Order, OrderItem
+from backend.serializers import ProductInfoSerializer, BasketSerializer, OrderSerializer, ContactSerializer, \
+    AddToBasketSerializer, UpdateBasketItemSerializer, CheckoutSerializer, OrderHistorySerializer
 
 
 class SupplierUpdate(APIView):
@@ -132,70 +138,151 @@ class ProductSearchViewSet(ModelViewSet):
     ordering_fields = ['price', 'quantity']
 
 
-class BasketListView(ListAPIView):
-
-    serializer_class = BasketSerializer
+class OrderViewSet(viewsets.ModelViewSet):
+    """ViewSet для заказов и корзины"""
+    permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        queryset = Basket.objects.select_related('product', 'shop', 'user')
+        """"Пользователь увидит только свои заказы"""
+        return Order.objects.filter(user=self.request.user)
 
-        product_id = self.request.query_params.get('product_id')
-        shop_id = self.request.query_params.get('shop_id')
+    def get_serializer_class(self):
+        if self.action == 'basket':
+            return BasketSerializer
+        if self.action == 'add_to_basket':
+            return AddToBasketSerializer
+        if self.action == 'update_basket_item':
+            return UpdateBasketItemSerializer
+        if self.action == 'checkout':
+            return CheckoutSerializer
+        if self.action == 'order_history':
+            return OrderHistorySerializer
+        return BasketSerializer
 
-        if product_id:
-            queryset = queryset.filter(product_id=product_id)
-        if shop_id:
-            queryset = queryset.filter(shop_id=shop_id)
-
-        return queryset
-
-    # def add(self, product, quantity=1, update_quantity=False):
-    #     queryset = OrderItem.objects.select_related('product', 'shop')
-    #
-    #     product_id = self.request.query_params.get('product_id')
-    #     if product_id:
-    #
-    #
-    # def get_basket(self):
-    #     queryset = OrderItem.objects.select_related('')
-
-    def post(self, request):
-        serializer = BasketSerializer(data=request.data)
-        if serializer.is_valid():
-            basket = serializer.save()
-            return Response({'status': 'Added in basket', 'id': basket.id}, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-# def add_in_basket(request):
-#
-#     if request.method == 'POST':
-#         form = BasketSerializer(data=request.POST)
-#
-#         if form.is_valid():
-#             form.save()
-#             return redirect('/')
-#         else:
-#             return HTTP_400_BAD_REQUEST
-#
-#     else:
-#         form = BasketSerializer()
-#         context = {
-#             'form': form
-#         }
-#         return render(request, 'create.html', context)
+    def get_basket(self):
+        """Получить или создать корзину текущего пользователя"""
+        basket, created = Order.objects.get_or_create(
+            user=self.request.user,
+            status='basket',
+            defaults={'contact': None}
+        )
+        return basket
 
 
-def delete_item(request, id):
-    try:
-        data = get_object_or_404(Basket, id=id)
-    except Exception:
-        raise ValueError('Товар в корзине не найден')
+    @action(detail=False, methods=['get'], url_path='basket')
+    def basket(self, request):
+        """Просмотр корзины"""
+        basket = self.get_basket()
+        serializer = BasketSerializer(basket)
+        return Response(serializer.data)
 
-    if request.method == 'POST':
-        data.delete()
-        return redirect('/')
-    else:
-        return render(request, 'delete.html')
+
+    @action(detail=False, methods=['post'], url_path='basket/add')
+    def add_to_basket(self, request):
+        """Добавление товара в корзину"""
+        serializer = AddToBasketSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        basket = self.get_basket()
+
+        product_info_id = serializer.validated_data['product_info_id']
+        shop_id = serializer.validated_data['shop_id']
+        quantity = serializer.validated_data['quantity']
+
+        # Ищем или создаем позицию
+        order_item, created = OrderItem.objects.get_or_create(
+            order=basket,
+            product_info_id=product_info_id,
+            shop_id=shop_id,
+            defaults={'quantity': quantity}
+        )
+        # Если позиция уже есть - увеличиваем количество
+        if not created:
+            order_item.quantity += quantity
+            order_item.save()
+
+        return Response(
+            BasketSerializer(basket).data,
+            status=status.HTTP_200_OK
+        )
+
+
+    @action(detail=False, methods=['patch'], url_path='basket/item/(?P<item_id>[^/.]+)')
+    def update_basket_item(self, request, item_id=None):
+        """Обновление количества товара в корзине"""
+        basket = self.get_basket()
+        order_item = get_object_or_404(
+            OrderItem,
+            id=item_id,
+            order=basket
+        )
+
+        serializer = UpdateBasketItemSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        order_item.quantity = serializer.validated_data['quantity']
+        order_item.save()
+
+        return Response(BasketSerializer(basket).data)
+
+
+    @action(detail=False, methods=['delete'], url_path='basket/item/(?P<item_id>[^/.]+/remove')
+    def remove_basket_item(self, request, item_id=None):
+        """Удаление товара из корзины"""
+        basket = self.get_basket()
+        order_item = get_object_or_404(
+            OrderItem,
+            id=item_id,
+            order=basket
+        )
+        order_item.delete()
+        return Response(BasketSerializer(basket).data)
+
+    @action(detail=False, methods=['post'], url_path='basket/checkout')
+    def checkout(self, request):
+        """Оформление заказа (превращаем корзину в заказ)"""
+        basket = self.get_basket()
+
+        # Проверяем, что корзина не пуста
+        if not basket.ordered_items.exists():
+            return Response(
+                {'error': 'Нельзя оформить пустую корзину'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        serializer = CheckoutSerializer(
+            data=request.data,
+            context={'request': request}
+        )
+        serializer.is_valid(raise_exception=True)
+
+        # Обновляем заказ: меняем статус на "new" и добавляем контакт
+        with transaction.atomic():
+            basket.status = 'new'
+            basket.contact_id = serializer.validated_data['contact_id']
+            basket.save()
+
+        return Response(
+            {
+                'message': 'Заказ успешно оформлен',
+                'order_id': basket.id,
+                'status': basket.get_status_display()
+            },
+            status=status.HTTP_200_OK
+        )
+
+
+    @action(detail=False, methods=['get'], url_path='history')
+    def order_history(self, request):
+        """История заказов"""
+        all_orders = Order.objects.filter(user=request.user)
+
+        completed_orders = all_orders.exclude(status='basket')
+
+        sorted_orders = completed_orders.order_by('-dt')
+
+        serializer = OrderHistorySerializer(sorted_orders, many=True)
+
+        return Response(serializer.data)
 
 
 class ConfirmOrderView(generics.CreateAPIView):
