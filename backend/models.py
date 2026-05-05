@@ -56,7 +56,7 @@ STATE_CHOICES = (
 class User(AbstractUser):
     type = models.CharField(
         verbose_name='Тип пользователя',
-        choises=USER_TYPE_CHOICES,
+        choiсes=USER_TYPE_CHOICES,
         max_length=10,
         default='consumer',
     )
@@ -159,16 +159,6 @@ class ProductInfo(models.Model):
         verbose_name = 'Информация о продукте'
         verbose_name_plural = 'Вся информация о продуктах'
 
-class Basket(models.Model):
-    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='basket')
-    shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='basket')
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='basket')
-    quantity = models.IntegerField()
-
-    class Meta:
-        verbose_name = 'Корзина'
-        verbose_name_plural = 'Корзина с товарами'
-
 
 class Parameter(models.Model):
     name = models.CharField(max_length=50)
@@ -214,11 +204,11 @@ class Contact(models.Model):
 class Order(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='orders')
     dt = models.DateTimeField(auto_now_add=True)
-    status = models.CharField(choices=STATE_CHOICES, max_length=20)
-    contact = models.ForeignKey(Contact, on_delete=models.CASCADE)
+    status = models.CharField(choices=STATE_CHOICES, max_length=20, default='basket')
+    contact = models.ForeignKey(Contact, on_delete=models.CASCADE, null=True, blank=True)
 
     def __str__(self):
-        return str(self.dt)
+        return f'Заказ #{self.id} - {self.dt} ({self.get_status_display()})'
 
     class Meta:
         verbose_name = 'Заказ'
@@ -230,12 +220,21 @@ class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='ordered_items')
     product_info = models.ForeignKey(ProductInfo, on_delete=models.CASCADE, related_name='ordered_items')
     shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='ordered_items')
-    quantity = models.IntegerField()
+    quantity = models.IntegerField(default=1)
 
     class Meta:
         verbose_name = 'Заказанная позиция'
         verbose_name_plural = 'Список заказанных позиций'
 
+    @property
+    def unit_price(self):
+        """Цена одного товара из связанной модели ProductInfo"""
+        return self.product_info.price
+
+    @property
+    def total_price(self):
+        """Общая стоимость позиции"""
+        return self.unit_price * self.quantity
 
 class ConfirmEmailToken(models.Model):
 
