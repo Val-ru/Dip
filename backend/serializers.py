@@ -130,19 +130,8 @@ class OrderSerializer(serializers.ModelSerializer):
         model = Order
         fields = ('id', 'user', 'dt', 'status')
 
-
-class ContactSerializer(serializers.ModelSerializer):
-    """Сериализатор для просмотра и обновления контактов"""
-
-    type_display = serializers.CharField(source='get_type_display', read_only=True)
-
-    class Meta:
-        model = Contact
-        fields = (
-            'id', 'type', 'type_display', 'user', 'city', 'phone',
-            'street', 'house', 'structure', 'building', 'apartment'
-        )
-        read_only_fields = ('id', 'user')
+class BaseContactSerializer(serializers.ModelSerializer):
+    """Базовый сериализатор с общей валидацией для всех контактов"""
 
     def validate_phone(self, value):
         """Валидация телефона"""
@@ -176,7 +165,21 @@ class ContactSerializer(serializers.ModelSerializer):
         return value
 
 
-class ContactCreateSerializer(serializers.ModelSerializer):
+class ContactSerializer(BaseContactSerializer):
+    """Сериализатор для просмотра и обновления контактов"""
+
+    type_display = serializers.CharField(source='get_type_display', read_only=True)
+
+    class Meta:
+        model = Contact
+        fields = (
+            'id', 'type', 'type_display', 'user', 'city', 'phone',
+            'street', 'house', 'structure', 'building', 'apartment'
+        )
+        read_only_fields = ('id', 'user')
+
+
+class ContactCreateSerializer(BaseContactSerializer):
     """Сериализатор для создания контакта"""
 
     class Meta:
@@ -185,17 +188,6 @@ class ContactCreateSerializer(serializers.ModelSerializer):
             'type', 'city', 'phone', 'street', 'house',
             'structure', 'building', 'apartment'
         )
-
-    def validate_phone(self, value):
-        """Валидация телефона"""
-        if not value:
-            raise serializers.ValidationError('Номер телефона обязателен')
-        digits = ''.join([char for char in value if char.isdigit()])
-        if len(digits) < 10:
-            raise serializers.ValidationError(
-                'Номер телефона должен содержать минимум 10 цифр'
-            )
-        return value
 
     def create(self, validated_data):
         """Автоматически добавляем текущего пользователя"""
