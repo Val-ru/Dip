@@ -22,7 +22,7 @@ from backend.views import SupplierUpdate, ProductListView, ConfirmOrderView, reg
     OrderListView, login_view, ProductSearchViewSet, OrderViewSet, ContactViewSet
 
 r = DefaultRouter()
-r.register('product-search/<int:id>/', ProductSearchViewSet)
+r.register('product-search/', ProductSearchViewSet)
 r.register('orders', OrderViewSet, basename='order')
 r.register('contacts', ContactViewSet, basename='contact')
 

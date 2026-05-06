@@ -227,7 +227,7 @@ class OrderViewSet(viewsets.ModelViewSet):
         return Response(BasketSerializer(basket).data)
 
 
-    @action(detail=False, methods=['delete'], url_path='basket/item/(?P<item_id>[^/.]+/remove')
+    @action(detail=False, methods=['delete'], url_path='basket/item/(?P<item_id>[^/.]+)/remove')
     def remove_basket_item(self, request, item_id=None):
         """Удаление товара из корзины"""
         basket = self.get_basket()

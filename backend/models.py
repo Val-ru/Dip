@@ -56,7 +56,7 @@ STATE_CHOICES = (
 class User(AbstractUser):
     type = models.CharField(
         verbose_name='Тип пользователя',
-        choiсes=USER_TYPE_CHOICES,
+        choices=USER_TYPE_CHOICES,
         max_length=10,
         default='consumer',
     )
@@ -146,7 +146,6 @@ class Product(models.Model):
 
 
 class ProductInfo(models.Model):
-    DoesNotExist = None
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='prod_info')
     shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='prod_info')
 
