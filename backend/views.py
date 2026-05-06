@@ -1,6 +1,3 @@
-import datetime
-import random
-from crypt import methods
 
 import yaml
 from django.contrib.auth import authenticate, login
@@ -19,10 +16,10 @@ from rest_framework.status import HTTP_404_NOT_FOUND, HTTP_400_BAD_REQUEST
 from rest_framework.views import APIView
 from django.http import HttpResponse, JsonResponse, Http404
 from rest_framework.viewsets import ModelViewSet
-from yaml import Loader, SafeLoader, serialize
 
-from backend.forms import SignUpForm, LoginForm
-from backend.models import User, UserManager, Shop, Category, Product, ProductInfo, Parameter, ProductParameter, \
+
+from backend.forms import LoginForm
+from backend.models import User, Shop, Category, Product, ProductInfo, Parameter, ProductParameter, \
     Contact, Order, OrderItem
 from backend.serializers import ProductInfoSerializer, BasketSerializer, OrderSerializer, ContactSerializer, \
     AddToBasketSerializer, UpdateBasketItemSerializer, CheckoutSerializer, OrderHistorySerializer, \
