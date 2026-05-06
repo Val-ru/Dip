@@ -103,6 +103,73 @@ class OrderSerializer(serializers.ModelSerializer):
 
 
 class ContactSerializer(serializers.ModelSerializer):
+    """Сериализатор для просмотра и обновления контактов"""
+
+    type_display = serializers.CharField(source='get_type_display', read_only=True)
+
     class Meta:
         model = Contact
-        fields = ('id', 'type', 'user', 'city', 'phone', 'street', 'house', 'structure', 'building', 'apartment')
+        fields = (
+            'id', 'type', 'type_display', 'user', 'city', 'phone',
+            'street', 'house', 'structure', 'building', 'apartment'
+        )
+        read_only_fields = ('id', 'user')
+
+    def validate_phone(self, value):
+        """Валидация телефона"""
+        if not value:
+            raise serializers.ValidationError('Номер телефона обязателен')
+
+        # Простая проверка на лишние нецифровые символы (используется генератор списка) и на длину
+        digits = ''.join([char for char in value if char.isdigit()])
+        if len(digits) < 10:
+            raise serializers.ValidationError(
+                'Номер телефона должен содержать минимум 10 цифр'
+            )
+        return value
+
+    def validate_city(self, value):
+        """Валидация на наличие города"""
+        if not value:
+            raise serializers.ValidationError('Город обязателен')
+        return value
+
+    def validate_street(self, value):
+        """Валидация на наличие улицы"""
+        if not value:
+            raise serializers.ValidationError('Улица обязательна')
+        return value
+
+    def validate_house(self, value):
+        """Валидация на наличие номера дома"""
+        if not value:
+            raise serializers.ValidationError('Номер дома обязателен')
+        return value
+
+
+class ContactCreateSerializer(serializers.ModelSerializer):
+    """Сериализатор для создания контакта"""
+
+    class Meta:
+        model = Contact,
+        fields = (
+            'type', 'city', 'phone', 'street', 'house',
+            'structure', 'building', 'apartment'
+        )
+
+    def validate_phone(self, value):
+        """Валидация телефона"""
+        if not value:
+            raise serializers.ValidationError('Номер телефона обязателен')
+        digits = ''.join([char for char in value if char.isdigit()])
+        if len(digits) < 10:
+            raise serializers.ValidationError(
+                'Номер телефона должен содержать минимум 10 цифр'
+            )
+        return value
+
+    def create(self, validated_data):
+        """Автоматически добавляем текущего пользователя"""
+        request = self.context.get('request')
+        validated_data['user'] = request.user
+        return super().create(validated_data)
