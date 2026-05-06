@@ -74,8 +74,8 @@ class OrderHistorySerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True, source='ordered_items')
     total_price = serializers.SerializerMethodField()
     status_display = serializers.CharField(source='get_status_display', read_only=True)
-    contact_phone = serializers.CharField(source='contact.phone', read_only=True, default=None)
-    contact_address = serializers.CharField(source='contact.address', read_only=True, default=None)
+    contact_phone = serializers.SerializerMethodField()
+    contact_address = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
@@ -84,6 +84,35 @@ class OrderHistorySerializer(serializers.ModelSerializer):
 
     def get_total_price(self, obj):
         return sum(item.total_price for item in obj.ordered_items.all())
+
+    def get_contact_phone(self, obj):
+        """comm"""
+        if obj.contact:
+            return obj.contact.phone
+        return None
+
+    def get_contact_address(self, obj):
+        """Полный адрес из полей контакта"""
+        if not obj.contact:
+            return None
+
+        # Базовый адрес: город, улица, дом
+        address = f'{obj.contact.city}, ул. {obj.contact.street}, д. {obj.contact.house}'
+
+        # Добавляем корпус, если он есть
+        if obj.contact.structure:
+            address += f', корп. {obj.contact.structure}'
+
+        # Добавляем строение, если оно есть
+        if obj.contact.building:
+            address += f', стр. {obj.contact.building}'
+
+        # Добавляем квартиру, если она есть
+        if obj.contact.apartment:
+            address += f', кв. {obj.contact.apartment}'
+
+        return address
+
 
 
 class UpdateBasketItemSerializer(serializers.Serializer):
@@ -151,7 +180,7 @@ class ContactCreateSerializer(serializers.ModelSerializer):
     """Сериализатор для создания контакта"""
 
     class Meta:
-        model = Contact,
+        model = Contact
         fields = (
             'type', 'city', 'phone', 'street', 'house',
             'structure', 'building', 'apartment'
