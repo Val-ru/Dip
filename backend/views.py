@@ -24,7 +24,8 @@ from backend.forms import SignUpForm, LoginForm
 from backend.models import User, UserManager, Shop, Category, Product, ProductInfo, Parameter, ProductParameter, \
     Contact, Order, OrderItem
 from backend.serializers import ProductInfoSerializer, BasketSerializer, OrderSerializer, ContactSerializer, \
-    AddToBasketSerializer, UpdateBasketItemSerializer, CheckoutSerializer, OrderHistorySerializer
+    AddToBasketSerializer, UpdateBasketItemSerializer, CheckoutSerializer, OrderHistorySerializer, \
+    ContactCreateSerializer
 
 
 class SupplierUpdate(APIView):
@@ -143,7 +144,7 @@ class OrderViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        """"Пользователь увидит только свои заказы"""
+        """"Пользователь увидит только свои заказы (фильтрация по пользователю)"""
         return Order.objects.filter(user=self.request.user)
 
     def get_serializer_class(self):
@@ -314,55 +315,36 @@ class OrderListView(ListAPIView):
         return queryset
 
 
-class ContactListView(ListAPIView):
+class ContactViewSet(viewsets.ModelViewSet):
+    """ViewSet для управления контактами пользователя"""
+    """ModelViewSet из коробки предоставляет:
+    - list()            GET /contacts/
+    - create()          POST /contacts/
+    - retrieve()        GET /contacts/{id}/
+    - update()          PUT /contacts/{id}/
+    - partial_update()  PATCH /contacts/{id}/
+    - destroy()         DELETE /contacts/{id}/
+    """
+    permission_classes = [IsAuthenticated]
     serializer_class = ContactSerializer
 
     def get_queryset(self):
-
-        queryset = Contact.objects.select_related('user')
-        user_id = self.request.query_params.get('user_id')
-
-        if user_id:
-            queryset = queryset.filter(user_id=user_id)
-
-        return queryset
+        """Пользователь видит только свои контакты (фильтрация по пользователю)"""
+        return Contact.objects.filter(user=self.request.user)
 
 
-    def post(self, request):
-        serializer = self.serializer_class(data=request.data)
-        if serializer.is_valid():
-            contact = serializer.save()
-            return Response({'status': 'Added in contacts', 'id': contact.id}, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    def get_serializer_class(self):
+        """Для создания используем специальный сериализатор"""
+        if self.action == 'create':
+            return ContactCreateSerializer
+        return ContactSerializer
 
+    def get_serializer_context(self):
+        """Передаём request в контекст для создания контакта"""
+        context = super().get_serializer_context()
+        context.update({'request': self.request})
+        return context
 
-# def add_contact(request):
-#
-#     if request.method == 'POST':
-#         form = ContactSerializer(data=request.POST)
-#
-#         if form.is_valid():
-#             form.save()
-#
-#             return redirect('/')
-#         else:
-#             return HTTP_400_BAD_REQUEST
-#
-#     else:
-#         form = ContactSerializer()
-#         context = {
-#             'form': form
-#         }
-#         return render(request, 'create.html', context)
-
-def delete_contact(request, id):
-    try:
-        data = get_object_or_404(Contact, id=id)
-    except Exception:
-        raise ValueError('Контакт не найден')
-
-    if request.method == 'POST':
-        data.delete()
-        return redirect('/')
-    else:
-        return render(request, 'delete.html')
+    def perform_create(self, serializer):
+        """При создании автоматически подставляем текущего пользователя"""
+        serializer.save(user=self.request.user)
