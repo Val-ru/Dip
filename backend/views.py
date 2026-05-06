@@ -111,7 +111,7 @@ class ProductListView(ListAPIView):
 
     serializer_class = ProductInfoSerializer
     pagination_class = ProductPagination
-    
+
     def get_queryset(self):
         queryset = ProductInfo.objects.select_related('product', 'shop', 'product__category')
 

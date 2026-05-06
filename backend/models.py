@@ -3,6 +3,7 @@ from django.contrib.auth.models import AbstractUser
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import UserManager
 from django.contrib.auth.validators import UnicodeUsernameValidator
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django_rest_passwordreset.tokens import get_token_generator
@@ -150,7 +151,7 @@ class ProductInfo(models.Model):
     shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='prod_info')
 
     name = models.CharField(max_length=50)
-    quantity = models.IntegerField()
+    quantity = models.IntegerField(default=0, validators=[MinValueValidator(0)])
     price = models.IntegerField()
     price_rrc = models.IntegerField()
 
@@ -176,6 +177,9 @@ class ProductParameter(models.Model):
     parameter = models.ForeignKey(Parameter, on_delete=models.CASCADE, related_name='prod_parameters')
 
     value = models.CharField(max_length=50)
+
+    def __str__(self):
+        return f'{self.parameter.name}: {self.value}'
 
     class Meta:
         verbose_name = 'Параметр'
@@ -257,11 +261,12 @@ class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='ordered_items')
     product_info = models.ForeignKey(ProductInfo, on_delete=models.CASCADE, related_name='ordered_items')
     shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='ordered_items')
-    quantity = models.IntegerField(default=1)
+    quantity = models.IntegerField(default=1, validators=[MinValueValidator(1)])
 
     class Meta:
         verbose_name = 'Заказанная позиция'
         verbose_name_plural = 'Список заказанных позиций'
+        unique_together = [['order', 'product_info', 'shop']]
 
     @property
     def unit_price(self):
