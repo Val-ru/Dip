@@ -11,12 +11,13 @@ from django.shortcuts import render, redirect, get_object_or_404
 from rest_framework import status, generics, viewsets
 from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter, OrderingFilter
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.generics import ListAPIView
 from rest_framework.status import HTTP_404_NOT_FOUND, HTTP_400_BAD_REQUEST
 from rest_framework.views import APIView
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse, JsonResponse, Http404
 from rest_framework.viewsets import ModelViewSet
 from yaml import Loader, SafeLoader, serialize
 
@@ -101,10 +102,16 @@ def login_view(request):
                 return redirect('/')
     return render(request, 'login.html', {'form': form})
 
+
+class ProductPagination(PageNumberPagination):
+    page_size = 20
+
+
 class ProductListView(ListAPIView):
 
     serializer_class = ProductInfoSerializer
-
+    pagination_class = ProductPagination
+    
     def get_queryset(self):
         queryset = ProductInfo.objects.select_related('product', 'shop', 'product__category')
 
@@ -124,7 +131,7 @@ def product_view(request, id):
     try:
         data = ProductInfo.objects.get(id=id)
     except ProductInfo.DoesNotExist:
-        raise ValueError('Товар не найден')
+        raise Http404('Товар не найден')
 
     return render(request, 'detailview.html', {'data': data})
 
