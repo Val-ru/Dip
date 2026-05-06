@@ -184,22 +184,60 @@ class ProductParameter(models.Model):
 
 
 class Contact(models.Model):
-    type = models.CharField()
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='contacts')
-    city = models.CharField(max_length=50)
-    street = models.CharField(max_length=50)
-    house = models.CharField(max_length=20)
-    structure = models.CharField(max_length=20)
-    building = models.CharField(max_length=20)
-    apartment = models.CharField(max_length=20)
-    phone = models.CharField(max_length=25)
+
+    CONTACT_TYPE_CHOICES = (
+    ('home', 'Домашний'),
+    ('work', 'Рабочий'),
+    ('other', 'Другой'),
+    )
+
+    type = models.CharField(
+        max_length=20,
+        choices=CONTACT_TYPE_CHOICES,
+        default='home',
+        verbose_name='Тип контакта'
+    )
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='contacts',
+        verbose_name='Пользователь'
+    )
+    city = models.CharField(max_length=50, verbose_name='Город')
+    street = models.CharField(max_length=50, verbose_name='Улица')
+    house = models.CharField(max_length=20, verbose_name='Дом')
+
+    # Опциональные поля, которых может не быть:
+    structure = models.CharField(
+        max_length=20,
+        blank=True,
+        null=True,
+        verbose_name='Корпус/строение'
+    )
+    building = models.CharField(
+        max_length=20,
+        blank=True,
+        null=True,
+        verbose_name='Cтроение'
+    )
+    apartment = models.CharField(
+        max_length=20,
+        blank=True,
+        null=True,
+        verbose_name='Квартира'
+    )
+    phone = models.CharField(max_length=25, verbose_name='Номер телефона')
 
     def __str__(self):
-        return f'{self.city}{self.street}{self.house}'
+        address = f'{self.city}, ул. {self.street}, д. {self.house}'
+        if self.apartment:
+            address += f', кв. {self.apartment}'
+        return address
 
     class Meta:
         verbose_name = 'Контакты пользователя'
-        verbose_name_plural = 'Список контактов пользователя'
+        verbose_name_plural = 'Контакты пользователей'
+        ordering = ('-id',) # Сортировка по новизне
 
 class Order(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='orders')
