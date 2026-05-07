@@ -25,6 +25,8 @@ from backend.serializers import ProductInfoSerializer, BasketSerializer, OrderSe
     AddToBasketSerializer, UpdateBasketItemSerializer, CheckoutSerializer, OrderHistorySerializer, \
     ContactCreateSerializer, UserRegistrationSerializer
 
+from .tasks import send_welcome_email_task, process_supplier_yaml_task
+
 
 class RegisterView(generics.CreateAPIView):
     """View для регистрации нового пользователя"""
@@ -36,6 +38,10 @@ class RegisterView(generics.CreateAPIView):
         serializer = self.get_serializer(data=request.data)
         if serializer.is_valid():
             user = serializer.save()
+
+            # Асинхронная отправка письма
+            send_welcome_email_task.delay(user.id)
+
             return Response({
                 'status': 'success',
                 'message': 'Пользователь успешно зарегистрирован',
@@ -68,38 +74,20 @@ class SupplierUpdate(APIView):
         yaml_file = request.FILES['file']
 
         try:
-            data = yaml.safe_load(yaml_file.read().decode('utf-8'))
+            yaml_content = yaml_file.read().decode('utf-8')
 
-        except yaml.YAMLError as e:
-            return JsonResponse({'Status': False, 'Error': f'Ошибка парсинга YAML: {e}'})
+        except UnicodeDecodeError:
+            return JsonResponse({'Status': False, 'Error': 'Файл должен быть в кодировке UTF-8'}, status=400)
 
-        else:
-            shop, _ = Shop.objects.get_or_create(name=data['shop'], user_id=request.user.id)
+        # Запускаем асинхронную обработку
+        process_supplier_yaml_task.delay(
+            request.user.id,
+            yaml_content,
+            yaml_file.name
+        )
 
-            for category in data['categories']:
-                category_object, _ = Category.objects.get_or_create(id=category['id'], name=category['name'])
-                category_object.shops.add(shop.id)
-                category_object.save()
-            ProductInfo.objects.filter(shop_id=shop.id).delete()
+        return JsonResponse({'Status': True, 'Message': 'Файл отправлен в обработку'})
 
-            for item in data['goods']:
-                product, _ = Product.objects.get_or_create(name=item['name'], category_id=item['category'])
-                product_info = ProductInfo.objects.create(
-                    product_id=product.id,
-                    name=item['name'],
-                    price=item['price'],
-                    price_rrc=item['price_rrc'],
-                    quantity=item['quantity'],
-                    shop_id=shop.id)
-
-                for name, value in item['parameters'].items():
-                    parameter_object, _ = Parameter.objects.get_or_create(name=name)
-                    ProductParameter.objects.create(product_info_id=product_info.id,
-                                                    parameter_id=parameter_object.id,
-                                                    value=value)
-            return JsonResponse({'Status': True})
-
-        return JsonResponse({'Status': False, 'Errors': 'Не указаны все необходимые аргументы'})
 
 
 class ProductPagination(PageNumberPagination):
