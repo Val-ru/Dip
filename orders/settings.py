@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt',
     'django_filters',
     'django_extensions',
+    'drf_spectacular',
 
     'backend',
 ]
@@ -140,6 +141,8 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
     ),
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+
     'DEFAULT_FILTER_BACKENDS': [
         'django_filters.rest_framework.DjangoFilterBackend',
         'rest_framework.filters.SearchFilter',
@@ -147,6 +150,28 @@ REST_FRAMEWORK = {
     ],
     'SEARCH_PARAM': 'find',
     'ORDERING_PARAM': 'ord',
+}
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'API Магазина',
+    'DESCRIPTION': '''
+    ## Документация API для интернет-магазина
+    
+    ### Возможности:
+    - Регистрация и авторизация пользователей (JWT токены)
+    - Просмотр и поиск товаров
+    - Управление корзиной
+    - Управление контактами
+    - Оформление заказов
+    
+    ### Авторизация:
+    Для доступа к защищенным эндпоинтам необходимо добавить заголовок:
+    "Autorization: Bearer ваш_токен"
+    
+    Получить токен можно через "/api/token/"
+    ''',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,
 }
 
 SIMPLE_JWT = {

@@ -46,9 +46,16 @@ class BasketSerializer(serializers.ModelSerializer):
 
 class AddToBasketSerializer(serializers.Serializer):
     """Сериализатор для добавления товара в корзину"""
-    product_info_id = serializers.IntegerField()
-    shop_id = serializers.IntegerField()
-    quantity = serializers.IntegerField(min_value=1)
+    product_info_id = serializers.IntegerField(
+        help_text='ID товара (из списка товаров)'
+    )
+    shop_id = serializers.IntegerField(
+        help_text='ID магазина'
+    )
+    quantity = serializers.IntegerField(
+        min_value=1,
+        help_text='ID магазина'
+    )
 
     def validate_product_info_id(self, value):
         if not ProductInfo.objects.filter(id=value).exists():
@@ -63,7 +70,9 @@ class AddToBasketSerializer(serializers.Serializer):
 
 class CheckoutSerializer(serializers.Serializer):
     """Сериализатор для оформления заказа"""
-    contact_id = serializers.IntegerField()
+    contact_id = serializers.IntegerField(
+        help_text='Id контакта (адреса доставки)'
+    )
 
     def validate_contact_id(self, value):
         user = self.context['request'].user
@@ -201,12 +210,28 @@ class ContactCreateSerializer(BaseContactSerializer):
 class UserRegistrationSerializer(serializers.ModelSerializer):
     """Простой сериализатор для регистрации пользователя"""
 
-    password = serializers.CharField(write_only=True, required=True, style={'input_type': 'password'})
-    password2 = serializers.CharField(write_only=True, required=True, style={'input_type': 'password'})
+    password = serializers.CharField(
+        write_only=True,
+        required=True,
+        style={'input_type': 'password'},
+        help_text='Пароль (минимум 8 символов)'
+    )
+    password2 = serializers.CharField(
+        write_only=True,
+        required=True,
+        style={'input_type': 'password'},
+        help_text='Подтверждение пароля'
+    )
 
     class Meta:
         model = User
         fields = ('id', 'username', 'email', 'type', 'password', 'password2')
+        help_text = {
+            'username': 'Имя пользователя (уникальное)',
+            'email': 'Email адрес',
+            'type': 'Тип пользователя: consumer (покупатель) shop (магазин)',
+        }
+
 
     def validate(self, attrs):
         """Проверка совпадения паролей"""

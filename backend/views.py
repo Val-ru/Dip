@@ -5,6 +5,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
 
 from django.shortcuts import render, redirect, get_object_or_404
+from drf_spectacular.utils import extend_schema
 from rest_framework import status, generics, viewsets, permissions
 from rest_framework.decorators import action, permission_classes
 from rest_framework.filters import SearchFilter, OrderingFilter
@@ -163,7 +164,12 @@ class OrderViewSet(viewsets.ModelViewSet):
         )
         return basket
 
-
+    @extend_schema(
+        summary='Просмотр корзины',
+        description='Возвращает содержимое корзины текущего пользователя',
+        responses={200: BasketSerializer, 401: 'Не авторизован'},
+        tags=['Корзина']
+    )
     @action(detail=False, methods=['get'], url_path='basket')
     def basket(self, request):
         """Просмотр корзины"""
@@ -171,7 +177,13 @@ class OrderViewSet(viewsets.ModelViewSet):
         serializer = BasketSerializer(basket)
         return Response(serializer.data)
 
-
+    @extend_schema(
+        summary='Добавление товара в корзину',
+        description='Добавляет указанное количество товара в корзину текущего пользователя',
+        request=AddToBasketSerializer,
+        responses={200: BasketSerializer, 400: 'Ошибка валидации', 401: 'Не авторизован'},
+        tags=['Корзина']
+    )
     @action(detail=False, methods=['post'], url_path='basket/add')
     def add_to_basket(self, request):
         """Добавление товара в корзину"""
@@ -233,6 +245,17 @@ class OrderViewSet(viewsets.ModelViewSet):
         order_item.delete()
         return Response(BasketSerializer(basket).data)
 
+
+    @extend_schema(
+        summary='Оформление заказа',
+        description='Превращает корзину в заказ. Требуется ID контакта.',
+        request=CheckoutSerializer,
+        responses={
+            200: {'message': 'Заказ успешно оформлен', 'order_id': 1, 'status': 'Новый'},
+            400: 'Корзина пуста или ошибка валидации',
+            401: 'Не авторизован'},
+        tags=['Заказы']
+    )
     @action(detail=False, methods=['post'], url_path='basket/checkout')
     def checkout(self, request):
         """Оформление заказа (превращаем корзину в заказ)"""
