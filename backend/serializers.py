@@ -1,11 +1,14 @@
 from rest_framework import serializers
-from .models import ProductInfo, Order, Contact, OrderItem, Shop
+from .models import ProductInfo, Order, Contact, OrderItem, Shop, User
 
 
 class ProductInfoSerializer(serializers.ModelSerializer):
+    product_name = serializers.CharField(source='product.name', read_only=True)
+    shop_name = serializers.CharField(source='shop.name', read_only=True)
+
     class Meta:
         model = ProductInfo
-        fields = ('id', 'product', 'shop', 'quantity', 'price', 'price_rrc')
+        fields = ('id', 'product', 'product_name', 'shop', 'shop_name', 'quantity', 'price', 'price_rrc')
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
@@ -194,3 +197,26 @@ class ContactCreateSerializer(BaseContactSerializer):
         request = self.context.get('request')
         validated_data['user'] = request.user
         return super().create(validated_data)
+
+class UserRegistrationSerializer(serializers.ModelSerializer):
+    """Простой сериализатор для регистрации пользователя"""
+
+    password = serializers.CharField(write_only=True, required=True, style={'input_type': 'password'})
+    password2 = serializers.CharField(write_only=True, required=True, style={'input_type': 'password'})
+
+    class Meta:
+        model = User
+        fields = ('id', 'username', 'email', 'type', 'password', 'password2')
+
+    def validate(self, attrs):
+        """Проверка совпадения паролей"""
+        if attrs['password'] != attrs['password2']:
+            raise serializers.ValidationError({'password': 'Пароли не совпадают'})
+        return attrs
+
+    def create(self, validated_data):
+        """Создание пользователя"""
+        # Удалим подтверждение пароля
+        validated_data.pop('password2')
+        user = User.objects.create_user(**validated_data)
+        return user

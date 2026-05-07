@@ -5,8 +5,8 @@ from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
 
 from django.shortcuts import render, redirect, get_object_or_404
-from rest_framework import status, generics, viewsets
-from rest_framework.decorators import action
+from rest_framework import status, generics, viewsets, permissions
+from rest_framework.decorators import action, permission_classes
 from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated
@@ -23,10 +23,37 @@ from backend.models import User, Shop, Category, Product, ProductInfo, Parameter
     Contact, Order, OrderItem
 from backend.serializers import ProductInfoSerializer, BasketSerializer, OrderSerializer, ContactSerializer, \
     AddToBasketSerializer, UpdateBasketItemSerializer, CheckoutSerializer, OrderHistorySerializer, \
-    ContactCreateSerializer
+    ContactCreateSerializer, UserRegistrationSerializer
+
+
+class RegisterView(generics.CreateAPIView):
+    """View для регистрации нового пользователя"""
+
+    serializer_class = UserRegistrationSerializer
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        if serializer.is_valid():
+            user = serializer.save()
+            return Response({
+                'status': 'success',
+                'message': 'Пользователь успешно зарегистрирован',
+                'user': {
+                    'id': user.id,
+                    'username': user.username,
+                    'email': user.email,
+                    'type': user.type,
+                }
+            }, status=status.HTTP_201_CREATED)
+        return Response({
+            'status': 'error',
+            'errors': serializer.errors
+        }, status=status.HTTP_400_BAD_REQUEST)
 
 
 class SupplierUpdate(APIView):
+    permission_classes = [IsAuthenticated]
 
     def post(self, request, *args, **kwargs):
         if not request.user.is_authenticated:
@@ -35,9 +62,13 @@ class SupplierUpdate(APIView):
         if request.user.type != 'shop':
             return JsonResponse({'Status': False, 'Error': 'Только для магазинов'}, status=403)
 
+        if 'file' not in request.FILES:
+            return JsonResponse({'Status': False, 'Error': 'Файл не загружен'}, status=400)
+
+        yaml_file = request.FILES['file']
+
         try:
-            with open('shop1.yaml', 'r') as f:
-                data = yaml.safe_load(f)
+            data = yaml.safe_load(yaml_file.read().decode('utf-8'))
 
         except yaml.YAMLError as e:
             return JsonResponse({'Status': False, 'Error': f'Ошибка парсинга YAML: {e}'})
@@ -69,35 +100,6 @@ class SupplierUpdate(APIView):
             return JsonResponse({'Status': True})
 
         return JsonResponse({'Status': False, 'Errors': 'Не указаны все необходимые аргументы'})
-
-
-def registration(request):
-    if request.method == 'POST':
-        form = UserCreationForm(request.POST)
-        if form.is_valid():
-            form.save()
-            username = form.cleaned_data.get('username')
-            password = form.cleaned_data.get('password1')
-
-            user = authenticate(username=username, password=password)
-            login(request, user)
-            return redirect('/')
-
-    else:
-        form = UserCreationForm()
-    return render(request, 'signup.html', {'form': form})
-
-def login_view(request):
-    form = LoginForm(data=request.POST or None)
-    if request.method == 'POST':
-        if form.is_valid():
-            username = form.cleaned_data['username']
-            password = form.cleaned_data['password']
-            user = authenticate(username=username, password=password)
-            if user is not None:
-                login(request, user)
-                return redirect('/')
-    return render(request, 'login.html', {'form': form})
 
 
 class ProductPagination(PageNumberPagination):

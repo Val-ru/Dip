@@ -17,9 +17,10 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from rest_framework.routers import DefaultRouter
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from backend.views import SupplierUpdate, ProductListView, registration, product_view,\
-    OrderListView, login_view, ProductSearchViewSet, OrderViewSet, ContactViewSet
+from backend.views import SupplierUpdate, ProductListView, product_view, \
+    OrderListView, ProductSearchViewSet, OrderViewSet, ContactViewSet, RegisterView
 
 r = DefaultRouter()
 r.register('product-search', ProductSearchViewSet)
@@ -28,12 +29,15 @@ r.register('contacts', ContactViewSet, basename='contact')
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('user/registration/', registration, name='регистрация'),
-    path('login/', login_view, name='авторизация'),
-    path('products-list/', ProductListView.as_view(), name='список товаров'),
-    path('product-search/<int:id>/', product_view),
+    path('api/register/', RegisterView.as_view(), name='register'),
 
-    path('supplier-update/', SupplierUpdate.as_view(), name='обновление прайса'),
+    path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 
+    path('api/products-list/', ProductListView.as_view(), name='список товаров'),
+
+    path('api/supplier-update/', SupplierUpdate.as_view(), name='обновление прайса'),
+
+    path('product-search/<int:id>/', product_view, name='product_detail'),
     path('orders/', OrderListView.as_view()),
 ] + r.urls
