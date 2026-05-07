@@ -12,7 +12,7 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.generics import ListAPIView
-from rest_framework.status import HTTP_404_NOT_FOUND, HTTP_400_BAD_REQUEST
+
 from rest_framework.views import APIView
 from django.http import HttpResponse, JsonResponse, Http404
 from rest_framework.viewsets import ModelViewSet
@@ -289,24 +289,16 @@ class OrderViewSet(viewsets.ModelViewSet):
 
         return Response(serializer.data)
 
-
-class ConfirmOrderView(generics.CreateAPIView):
-
-    queryset = Order.objects.all()
-    serializer_class = OrderSerializer
-
     def create(self, request, *args, **kwargs):
-        order_data = request.data
-
-        serializer = self.serializer_class(data=order_data)
-        if serializer.is_valid():
-            order = serializer.save()
-            return Response(order_data, status=status.HTTP_201_CREATED)
-        else:
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        """Создание заказа напрямую (для админов)"""
+        serializer = OrderSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(user=request.user)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
 class OrderListView(ListAPIView):
+    """Получение списка заказов ЛЮБОГО пользователя с фильтрацией"""
     serializer_class = OrderSerializer
 
     def get_queryset(self):

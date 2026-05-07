@@ -18,22 +18,22 @@ from django.contrib import admin
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
-from backend.views import SupplierUpdate, ProductListView, ConfirmOrderView, registration, product_view,\
+from backend.views import SupplierUpdate, ProductListView, registration, product_view,\
     OrderListView, login_view, ProductSearchViewSet, OrderViewSet, ContactViewSet
 
 r = DefaultRouter()
-r.register('product-search/', ProductSearchViewSet)
+r.register('product-search', ProductSearchViewSet)
 r.register('orders', OrderViewSet, basename='order')
 r.register('contacts', ContactViewSet, basename='contact')
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('user/registration', registration, name='регистрация'),
+    path('user/registration/', registration, name='регистрация'),
     path('login/', login_view, name='авторизация'),
     path('products-list/', ProductListView.as_view(), name='список товаров'),
     path('product-search/<int:id>/', product_view),
 
     path('supplier-update/', SupplierUpdate.as_view(), name='обновление прайса'),
-    path('order-confirmation/', ConfirmOrderView.as_view(), name='подтверждение заказа'),
+
     path('orders/', OrderListView.as_view()),
 ] + r.urls
