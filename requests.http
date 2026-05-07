@@ -1,45 +1,30 @@
+### Готовые запросы для Postman ###
+
 GET http:/localhost:8000/
 
+### При первой регистрации нужно регистрироваться как 'shop' ###
 ### Регистрация ###
-http:/localhost:8000/user/registration
 
-### Авторизация ###
-http:/localhost:8000/login
+POST http:/localhost:8000/api/register
+Content-Type: application/json
 
-### Список товаров ###
-http:/localhost:8000/products-list/
+{
+    "username": "customer",
+    "email": "customer@example.com",
+    "type": "shop",
+    "password": "customer123",
+    "password2": "customer123"
+}
 
-### Добавить в корзину ###
-http:/localhost:8000/add-basket/
+### Получение токена (вход) ###
+### ВНИМАНИЕ! Сохраните токен! Он понадобится для всех следующих запросов. ###
 
-### Корзина ###
-http:/localhost:8000/get-basket/
+POST http://127.0.0.1:8000/api/token/
+Content-Type: application/json
 
-### Удалить корзину ###
-http:/localhost:8000/delete-basket/<int:id>/
+{
+    "username": "customer",
+    "password": "customer123"
+}
 
-### Обновление прайса ###
-http:/localhost:8000/supplier-update/
-
-### Добавить контакт ###
-http:/localhost:8000/add-contact/
-
-### Контакты ###
-http:/localhost:8000/get-contact/
-
-### Удалить контакт ###
-http:/localhost:8000/delete-contact/<int:id>/
-
-### Подтверждение заказа ###
-http:/localhost:8000/order-confirmation/
-
-### Список заказов ###
-http:/localhost:8000/orders/
-
-### Поиск по названию ###
-
-GET http:/localhost:8000/products-list/?find=Apple
-
-### Упорядочить по цене ###
-
-GET http:/localhost:8000/products-list/?ord=price
+### Загрузка товаров ###

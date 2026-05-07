@@ -1,0 +1,825 @@
+[
+{
+  "model": "backend.shop",
+  "pk": 2,
+  "fields": {
+    "name": "Связной",
+    "url": null,
+    "user": 7,
+    "state": true
+  }
+},
+{
+  "model": "backend.category",
+  "pk": 1,
+  "fields": {
+    "name": "Flash-накопители",
+    "shops": [
+      2
+    ]
+  }
+},
+{
+  "model": "backend.category",
+  "pk": 5,
+  "fields": {
+    "name": "Телевизоры",
+    "shops": [
+      2
+    ]
+  }
+},
+{
+  "model": "backend.category",
+  "pk": 15,
+  "fields": {
+    "name": "Аксессуары",
+    "shops": [
+      2
+    ]
+  }
+},
+{
+  "model": "backend.category",
+  "pk": 224,
+  "fields": {
+    "name": "Смартфоны",
+    "shops": [
+      2
+    ]
+  }
+},
+{
+  "model": "backend.product",
+  "pk": 15,
+  "fields": {
+    "category": 224,
+    "name": "Смартфон Apple iPhone XS Max 512GB (золотистый)"
+  }
+},
+{
+  "model": "backend.product",
+  "pk": 16,
+  "fields": {
+    "category": 224,
+    "name": "Смартфон Apple iPhone XR 256GB (красный)"
+  }
+},
+{
+  "model": "backend.product",
+  "pk": 17,
+  "fields": {
+    "category": 224,
+    "name": "Смартфон Apple iPhone XR 256GB (черный)"
+  }
+},
+{
+  "model": "backend.product",
+  "pk": 18,
+  "fields": {
+    "category": 224,
+    "name": "Смартфон Apple iPhone XR 128GB (синий)"
+  }
+},
+{
+  "model": "backend.product",
+  "pk": 19,
+  "fields": {
+    "category": 15,
+    "name": "Smartphone Samsung Galaxy S20 128GB (black)"
+  }
+},
+{
+  "model": "backend.product",
+  "pk": 20,
+  "fields": {
+    "category": 15,
+    "name": "Smartphone Samsung Galaxy Note20 256GB (mystic bronze)"
+  }
+},
+{
+  "model": "backend.product",
+  "pk": 21,
+  "fields": {
+    "category": 1,
+    "name": "USB Flash Drive SanDisk Ultra Flair 64GB (silver)"
+  }
+},
+{
+  "model": "backend.product",
+  "pk": 22,
+  "fields": {
+    "category": 1,
+    "name": "USB Flash Drive Kingston DataTraveler 32GB (red)"
+  }
+},
+{
+  "model": "backend.product",
+  "pk": 23,
+  "fields": {
+    "category": 224,
+    "name": "Smartphone Xiaomi Mi 10T Pro 256GB (cosmic black)"
+  }
+},
+{
+  "model": "backend.product",
+  "pk": 24,
+  "fields": {
+    "category": 5,
+    "name": "Samsung QLED Q90R 65\" 4K UHD Smart TV"
+  }
+},
+{
+  "model": "backend.product",
+  "pk": 25,
+  "fields": {
+    "category": 5,
+    "name": "LG OLED CX 55\" 4K UHD Smart TV"
+  }
+},
+{
+  "model": "backend.product",
+  "pk": 26,
+  "fields": {
+    "category": 5,
+    "name": "Sony Bravia X900H 75\" 4K UHD Smart TV"
+  }
+},
+{
+  "model": "backend.product",
+  "pk": 27,
+  "fields": {
+    "category": 5,
+    "name": "TCL 6-Series 55\" 4K UHD Smart TV"
+  }
+},
+{
+  "model": "backend.product",
+  "pk": 28,
+  "fields": {
+    "category": 5,
+    "name": "Vizio P-Series Quantum 65\" 4K UHD Smart TV"
+  }
+},
+{
+  "model": "backend.productinfo",
+  "pk": 15,
+  "fields": {
+    "product": 15,
+    "shop": 2,
+    "name": "Смартфон Apple iPhone XS Max 512GB (золотистый)",
+    "quantity": 14,
+    "price": 110000,
+    "price_rrc": 116990
+  }
+},
+{
+  "model": "backend.productinfo",
+  "pk": 16,
+  "fields": {
+    "product": 16,
+    "shop": 2,
+    "name": "Смартфон Apple iPhone XR 256GB (красный)",
+    "quantity": 9,
+    "price": 65000,
+    "price_rrc": 69990
+  }
+},
+{
+  "model": "backend.productinfo",
+  "pk": 17,
+  "fields": {
+    "product": 17,
+    "shop": 2,
+    "name": "Смартфон Apple iPhone XR 256GB (черный)",
+    "quantity": 5,
+    "price": 65000,
+    "price_rrc": 69990
+  }
+},
+{
+  "model": "backend.productinfo",
+  "pk": 18,
+  "fields": {
+    "product": 18,
+    "shop": 2,
+    "name": "Смартфон Apple iPhone XR 128GB (синий)",
+    "quantity": 7,
+    "price": 60000,
+    "price_rrc": 64990
+  }
+},
+{
+  "model": "backend.productinfo",
+  "pk": 19,
+  "fields": {
+    "product": 19,
+    "shop": 2,
+    "name": "Smartphone Samsung Galaxy S20 128GB (black)",
+    "quantity": 5,
+    "price": 80000,
+    "price_rrc": 84990
+  }
+},
+{
+  "model": "backend.productinfo",
+  "pk": 20,
+  "fields": {
+    "product": 20,
+    "shop": 2,
+    "name": "Smartphone Samsung Galaxy Note20 256GB (mystic bronze)",
+    "quantity": 3,
+    "price": 95000,
+    "price_rrc": 99990
+  }
+},
+{
+  "model": "backend.productinfo",
+  "pk": 21,
+  "fields": {
+    "product": 21,
+    "shop": 2,
+    "name": "USB Flash Drive SanDisk Ultra Flair 64GB (silver)",
+    "quantity": 10,
+    "price": 1500,
+    "price_rrc": 1990
+  }
+},
+{
+  "model": "backend.productinfo",
+  "pk": 22,
+  "fields": {
+    "product": 22,
+    "shop": 2,
+    "name": "USB Flash Drive Kingston DataTraveler 32GB (red)",
+    "quantity": 8,
+    "price": 1000,
+    "price_rrc": 1290
+  }
+},
+{
+  "model": "backend.productinfo",
+  "pk": 23,
+  "fields": {
+    "product": 23,
+    "shop": 2,
+    "name": "Smartphone Xiaomi Mi 10T Pro 256GB (cosmic black)",
+    "quantity": 6,
+    "price": 70000,
+    "price_rrc": 74990
+  }
+},
+{
+  "model": "backend.productinfo",
+  "pk": 24,
+  "fields": {
+    "product": 24,
+    "shop": 2,
+    "name": "Samsung QLED Q90R 65\" 4K UHD Smart TV",
+    "quantity": 4,
+    "price": 2500,
+    "price_rrc": 2999
+  }
+},
+{
+  "model": "backend.productinfo",
+  "pk": 25,
+  "fields": {
+    "product": 25,
+    "shop": 2,
+    "name": "LG OLED CX 55\" 4K UHD Smart TV",
+    "quantity": 7,
+    "price": 1800,
+    "price_rrc": 1999
+  }
+},
+{
+  "model": "backend.productinfo",
+  "pk": 26,
+  "fields": {
+    "product": 26,
+    "shop": 2,
+    "name": "Sony Bravia X900H 75\" 4K UHD Smart TV",
+    "quantity": 3,
+    "price": 3000,
+    "price_rrc": 3499
+  }
+},
+{
+  "model": "backend.productinfo",
+  "pk": 27,
+  "fields": {
+    "product": 27,
+    "shop": 2,
+    "name": "TCL 6-Series 55\" 4K UHD Smart TV",
+    "quantity": 10,
+    "price": 700,
+    "price_rrc": 799
+  }
+},
+{
+  "model": "backend.productinfo",
+  "pk": 28,
+  "fields": {
+    "product": 28,
+    "shop": 2,
+    "name": "Vizio P-Series Quantum 65\" 4K UHD Smart TV",
+    "quantity": 5,
+    "price": 1200,
+    "price_rrc": 1299
+  }
+},
+{
+  "model": "backend.parameter",
+  "pk": 1,
+  "fields": {
+    "name": "Диагональ (дюйм)"
+  }
+},
+{
+  "model": "backend.parameter",
+  "pk": 2,
+  "fields": {
+    "name": "Разрешение (пикс)"
+  }
+},
+{
+  "model": "backend.parameter",
+  "pk": 3,
+  "fields": {
+    "name": "Встроенная память (Гб)"
+  }
+},
+{
+  "model": "backend.parameter",
+  "pk": 4,
+  "fields": {
+    "name": "Цвет"
+  }
+},
+{
+  "model": "backend.parameter",
+  "pk": 5,
+  "fields": {
+    "name": "Screen Size (inches)"
+  }
+},
+{
+  "model": "backend.parameter",
+  "pk": 6,
+  "fields": {
+    "name": "Resolution (pixels)"
+  }
+},
+{
+  "model": "backend.parameter",
+  "pk": 7,
+  "fields": {
+    "name": "Internal Memory (GB)"
+  }
+},
+{
+  "model": "backend.parameter",
+  "pk": 8,
+  "fields": {
+    "name": "Color"
+  }
+},
+{
+  "model": "backend.parameter",
+  "pk": 9,
+  "fields": {
+    "name": "Capacity (GB)"
+  }
+},
+{
+  "model": "backend.parameter",
+  "pk": 10,
+  "fields": {
+    "name": "Smart TV"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 48,
+  "fields": {
+    "product_info": 15,
+    "parameter": 1,
+    "value": "6.5"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 49,
+  "fields": {
+    "product_info": 15,
+    "parameter": 2,
+    "value": "2688x1242"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 50,
+  "fields": {
+    "product_info": 15,
+    "parameter": 3,
+    "value": "512"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 51,
+  "fields": {
+    "product_info": 15,
+    "parameter": 4,
+    "value": "золотистый"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 52,
+  "fields": {
+    "product_info": 16,
+    "parameter": 1,
+    "value": "6.1"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 53,
+  "fields": {
+    "product_info": 16,
+    "parameter": 2,
+    "value": "1792x828"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 54,
+  "fields": {
+    "product_info": 16,
+    "parameter": 3,
+    "value": "256"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 55,
+  "fields": {
+    "product_info": 16,
+    "parameter": 4,
+    "value": "красный"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 56,
+  "fields": {
+    "product_info": 17,
+    "parameter": 1,
+    "value": "6.1"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 57,
+  "fields": {
+    "product_info": 17,
+    "parameter": 2,
+    "value": "1792x828"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 58,
+  "fields": {
+    "product_info": 17,
+    "parameter": 3,
+    "value": "256"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 59,
+  "fields": {
+    "product_info": 17,
+    "parameter": 4,
+    "value": "черный"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 60,
+  "fields": {
+    "product_info": 18,
+    "parameter": 1,
+    "value": "6.1"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 61,
+  "fields": {
+    "product_info": 18,
+    "parameter": 2,
+    "value": "1792x828"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 62,
+  "fields": {
+    "product_info": 18,
+    "parameter": 3,
+    "value": "256"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 63,
+  "fields": {
+    "product_info": 18,
+    "parameter": 4,
+    "value": "синий"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 64,
+  "fields": {
+    "product_info": 19,
+    "parameter": 5,
+    "value": "6.2"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 65,
+  "fields": {
+    "product_info": 19,
+    "parameter": 6,
+    "value": "3200x1440"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 66,
+  "fields": {
+    "product_info": 19,
+    "parameter": 7,
+    "value": "128"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 67,
+  "fields": {
+    "product_info": 19,
+    "parameter": 8,
+    "value": "black"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 68,
+  "fields": {
+    "product_info": 20,
+    "parameter": 5,
+    "value": "6.7"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 69,
+  "fields": {
+    "product_info": 20,
+    "parameter": 6,
+    "value": "2400x1080"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 70,
+  "fields": {
+    "product_info": 20,
+    "parameter": 7,
+    "value": "256"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 71,
+  "fields": {
+    "product_info": 20,
+    "parameter": 8,
+    "value": "mystic bronze"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 72,
+  "fields": {
+    "product_info": 21,
+    "parameter": 9,
+    "value": "64"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 73,
+  "fields": {
+    "product_info": 21,
+    "parameter": 8,
+    "value": "silver"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 74,
+  "fields": {
+    "product_info": 22,
+    "parameter": 9,
+    "value": "32"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 75,
+  "fields": {
+    "product_info": 22,
+    "parameter": 8,
+    "value": "red"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 76,
+  "fields": {
+    "product_info": 23,
+    "parameter": 5,
+    "value": "6.67"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 77,
+  "fields": {
+    "product_info": 23,
+    "parameter": 6,
+    "value": "2400x1080"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 78,
+  "fields": {
+    "product_info": 23,
+    "parameter": 7,
+    "value": "256"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 79,
+  "fields": {
+    "product_info": 23,
+    "parameter": 8,
+    "value": "cosmic black"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 80,
+  "fields": {
+    "product_info": 24,
+    "parameter": 5,
+    "value": "65"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 81,
+  "fields": {
+    "product_info": 24,
+    "parameter": 6,
+    "value": "3840x2160"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 82,
+  "fields": {
+    "product_info": 24,
+    "parameter": 10,
+    "value": "True"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 83,
+  "fields": {
+    "product_info": 25,
+    "parameter": 5,
+    "value": "55"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 84,
+  "fields": {
+    "product_info": 25,
+    "parameter": 6,
+    "value": "3840x2160"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 85,
+  "fields": {
+    "product_info": 25,
+    "parameter": 10,
+    "value": "True"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 86,
+  "fields": {
+    "product_info": 26,
+    "parameter": 5,
+    "value": "75"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 87,
+  "fields": {
+    "product_info": 26,
+    "parameter": 6,
+    "value": "3840x2160"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 88,
+  "fields": {
+    "product_info": 26,
+    "parameter": 10,
+    "value": "True"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 89,
+  "fields": {
+    "product_info": 27,
+    "parameter": 5,
+    "value": "55"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 90,
+  "fields": {
+    "product_info": 27,
+    "parameter": 6,
+    "value": "3840x2160"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 91,
+  "fields": {
+    "product_info": 27,
+    "parameter": 10,
+    "value": "True"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 92,
+  "fields": {
+    "product_info": 28,
+    "parameter": 5,
+    "value": "65"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 93,
+  "fields": {
+    "product_info": 28,
+    "parameter": 6,
+    "value": "3840x2160"
+  }
+},
+{
+  "model": "backend.productparameter",
+  "pk": 94,
+  "fields": {
+    "product_info": 28,
+    "parameter": 10,
+    "value": "True"
+  }
+}
+]
