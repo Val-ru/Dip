@@ -34,7 +34,35 @@ ALLOWED_HOSTS = []
 
 # Application definition
 
+BATON = {
+    'SITE_HEADER': 'МонополистBerries',
+    'SITE_TITLE': 'Админка магазина',
+    'COPYRIGHT': '© 2026 МонополистBerries',
+    'MENU': (
+        {'type': 'title', 'label': 'Основное', 'apps': ('auth',)},
+        {
+            'type': 'app',
+            'name': 'backend',
+            'label': 'Мои товары',
+            'icon': 'fa fa-cubes',
+            'models': (
+                {
+                    'name': 'product',
+                    'label': 'Товары'
+                },
+                {
+                    'name': 'shop',
+                    'label': 'Магазины'
+                },
+            ),
+        }
+    ),
+}
+
 INSTALLED_APPS = [
+
+    'baton',
+
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -49,6 +77,8 @@ INSTALLED_APPS = [
     'drf_spectacular',
 
     'backend',
+
+    'baton.autodiscover',
 ]
 
 MIDDLEWARE = [
