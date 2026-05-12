@@ -13,6 +13,7 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.generics import ListAPIView
+from rest_framework.throttling import UserRateThrottle
 
 from rest_framework.views import APIView
 from django.http import HttpResponse, JsonResponse, Http404
@@ -27,6 +28,8 @@ from backend.serializers import ProductInfoSerializer, BasketSerializer, OrderSe
     ContactCreateSerializer, UserRegistrationSerializer
 
 from .tasks import send_welcome_email_task, process_supplier_yaml_task
+from .throttling import RegisterThrottle, SupplierUpdateThrottle, CheckoutThrottle, BasketThrottle, \
+    ProductListViewThrottle
 
 
 class RegisterView(generics.CreateAPIView):
@@ -34,6 +37,7 @@ class RegisterView(generics.CreateAPIView):
 
     serializer_class = UserRegistrationSerializer
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [RegisterThrottle]
 
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -61,6 +65,7 @@ class RegisterView(generics.CreateAPIView):
 
 class SupplierUpdate(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [SupplierUpdateThrottle]
 
     def post(self, request, *args, **kwargs):
         if not request.user.is_authenticated:
@@ -96,9 +101,10 @@ class ProductPagination(PageNumberPagination):
 
 
 class ProductListView(ListAPIView):
-
+    """Список товаров"""
     serializer_class = ProductInfoSerializer
     pagination_class = ProductPagination
+    throttle_classes = [ProductListViewThrottle]
 
     def get_queryset(self):
         queryset = ProductInfo.objects.select_related('product', 'shop', 'product__category')
@@ -137,6 +143,17 @@ class ProductSearchViewSet(ModelViewSet):
 class OrderViewSet(viewsets.ModelViewSet):
     """ViewSet для заказов и корзины"""
     permission_classes = [IsAuthenticated]
+
+    def get_throttles(self):
+        """Разные троттлинги для определенных действий"""
+
+        if self.action == 'checkout':
+            self.throttle_classes = [CheckoutThrottle]
+        elif self.action in ['add_to_basket', 'update_basket_item', 'remove_basket_item']:
+            self.throttle_classes = [BasketThrottle]
+        else:
+            self.throttle_classes = [UserRateThrottle]
+        return super().get_throttles()
 
     def get_queryset(self):
         """"Пользователь увидит только свои заказы (фильтрация по пользователю)"""
