@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import ProductInfo, Order, Contact, OrderItem, Shop, User
+from .models import ProductInfo, Order, Contact, OrderItem, Shop, User, ProductImage
 
 
 class ProductInfoSerializer(serializers.ModelSerializer):
@@ -245,3 +245,67 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
         validated_data.pop('password2')
         user = User.objects.create_user(**validated_data)
         return user
+
+
+class AvatarSerializer(serializers.ModelSerializer):
+    """Сериализатор для загрузки аватара"""
+
+    class Meta:
+        model = User
+        fields = ('avatar',)
+
+    def update(self, instance, validated_data):
+        instance.avatar = validated_data.get('avatar', instance.avatar)
+        instance.save()
+        return instance
+
+
+class UserProfileSerializer(serializers.ModelSerializer):
+    """Сериализатор для профиля пользователя с аватарами"""
+    avatar_small = serializers.SerializerMethodField()
+    avatar_medium = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = ('id', 'username', 'email', 'type', 'avatar_small', 'avatar_medium')
+
+    def get_avatar_small(self, obj):
+        if obj.avatar:
+
+            # тут easy-thumbnail сам создаст миниатюру
+            return obj.avatar['avatar_small'].url
+        return None
+
+    def get_avatar_medium(self, obj):
+        if obj.avatar:
+            return obj.avatar['avatar_medium'].url
+        return None
+
+
+class ProductImageSerializer(serializers.ModelSerializer):
+    """Сериализатор для изображений товара"""
+    thumbnail = serializers.SerializerMethodField()
+    detail = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ProductImage
+        fields = ('id', 'image', 'thumbnail', 'detail', 'is_main', 'order', 'created_at')
+        read_only_fields = ('id', 'created_at')
+
+    def get_thumbnail(self, obj):
+        if obj.image:
+            return obj.image['product_thumb'].url
+        return None
+
+    def get_detail(self, obj):
+        if obj.image:
+            return obj.image['product_detail'].url
+        return None
+
+
+class ProductInfoDetailSerializer(ProductInfoSerializer):
+    """Расширенный сериализатор товара с изображениями"""
+    images = ProductImageSerializer(many=True, read_only=True)
+
+    class Meta(ProductInfoSerializer.Meta):
+        fields = ProductInfoSerializer.Meta.fields + ('images',)

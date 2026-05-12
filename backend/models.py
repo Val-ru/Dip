@@ -7,6 +7,7 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django_rest_passwordreset.tokens import get_token_generator
+from easy_thumbnails.fields import ThumbnailerImageField
 
 
 class UserManager(BaseUserManager):
@@ -61,6 +62,18 @@ class User(AbstractUser):
         max_length=10,
         default='consumer',
     )
+
+    avatar = ThumbnailerImageField(
+        upload_to='avatars/%Y/%m/%d/',
+        blank=True,
+        null=True,
+        verbose_name='Аватар'
+    )
+
+    def __str__(self):
+        return self.username
+
+
 # class User(models.Model):
 #
 #     username_validator = UnicodeUsernameValidator()
@@ -308,3 +321,25 @@ class ConfirmEmailToken(models.Model):
     class Meta:
         verbose_name = 'Токен подтверждения email'
         verbose_name_plural = 'Токены для подтверждения email'
+
+
+class ProductImage(models.Model):
+    """Изображение товара"""
+    product_info = models.ForeignKey(
+        ProductInfo,
+        on_delete=models.CASCADE,
+        related_name='images',
+        verbose_name='Товар'
+    )
+    image = models.ImageField(upload_to='products/%Y/%m/%d', verbose_name='Изображение')
+    is_main = models.BooleanField(default=False, verbose_name='Главное изображение')
+    order = models.PositiveIntegerField(default=0, verbose_name='Порядок')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Изображение товара'
+        verbose_name_plural = 'Изображения товаров'
+        ordering = ['order', 'created_at']
+
+    def __str__(self):
+        return f'Image for {self.product_info.name}'

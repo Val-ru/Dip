@@ -18,12 +18,15 @@ Including another URLconf
 
 from django.urls import path, include
 from baton.autodiscover import admin
+from django.conf import settings
+from django.conf.urls.static import static
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from backend.views import SupplierUpdate, ProductListView, product_view, \
-    OrderListView, ProductSearchViewSet, OrderViewSet, ContactViewSet, RegisterView
+    OrderListView, ProductSearchViewSet, OrderViewSet, ContactViewSet, RegisterView, UserProfileView, AvatarUploadView, \
+    ProductImageUploadView, ProductDetailView
 
 r = DefaultRouter()
 r.register('product-search', ProductSearchViewSet)
@@ -33,6 +36,11 @@ r.register('contacts', ContactViewSet, basename='contact')
 urlpatterns = [
     path('baton/', include('baton.urls')),
     path('admin/', admin.site.urls),
+
+    path('api/profile', UserProfileView.as_view(), name='profile'),
+    path('api/upload-avatar/', AvatarUploadView.as_view(), name='upload_avatar'),
+    path('api/upload-product-image/', ProductImageUploadView.as_view(), name='upload_avatar'),
+    path('api/products/<int:pk>/', ProductDetailView.as_view(), name='product_detail'),
 
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
     path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
@@ -47,4 +55,4 @@ urlpatterns = [
 
     path('product-search/<int:id>/', product_view, name='product_detail'),
     path('orders/', OrderListView.as_view()),
-] + r.urls
+] + r.urls + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

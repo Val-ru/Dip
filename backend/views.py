@@ -10,11 +10,11 @@ from rest_framework import status, generics, viewsets, permissions
 from rest_framework.decorators import action, permission_classes
 from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.pagination import PageNumberPagination
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework.generics import ListAPIView
 from rest_framework.throttling import UserRateThrottle
-
+from rest_framework.exceptions import ValidationError
 from rest_framework.views import APIView
 from django.http import HttpResponse, JsonResponse, Http404
 from rest_framework.viewsets import ModelViewSet
@@ -25,7 +25,8 @@ from backend.models import User, Shop, Category, Product, ProductInfo, Parameter
     Contact, Order, OrderItem
 from backend.serializers import ProductInfoSerializer, BasketSerializer, OrderSerializer, ContactSerializer, \
     AddToBasketSerializer, UpdateBasketItemSerializer, CheckoutSerializer, OrderHistorySerializer, \
-    ContactCreateSerializer, UserRegistrationSerializer
+    ContactCreateSerializer, UserRegistrationSerializer, AvatarSerializer, UserProfileSerializer, ProductImageSerializer, \
+    ProductInfoDetailSerializer
 
 from .tasks import send_welcome_email_task, process_supplier_yaml_task
 from .throttling import RegisterThrottle, SupplierUpdateThrottle, CheckoutThrottle, BasketThrottle, \
@@ -374,3 +375,49 @@ class ContactViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         """При создании автоматически подставляем текущего пользователя"""
         serializer.save(user=self.request.user)
+
+
+class AvatarUploadView(APIView):
+    """Загрузка аватара пользователя"""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = AvatarSerializer(request.user, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({
+                'status': 'success',
+                'message': 'Аватар загружен',
+                'data': serializer.data
+            })
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class UserProfileView(APIView):
+    """Получение профиля пользователя с аватарами"""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        serializer = UserProfileSerializer(request.user)
+        return Response(serializer.data)
+
+
+class ProductImageUploadView(generics.CreateAPIView):
+    """Загрузка изображения для товара"""
+    serializer_class = ProductImageSerializer
+    permission_classes = [IsAuthenticated]
+
+    def perform_create(self, serializer):
+        product_info_id = self.request.data.get('product_info_id')
+        if not product_info_id:
+            raise ValidationError('Необходимо указать product_info_id')
+
+        product_info = get_object_or_404(ProductInfo, id=product_info_id)
+        serializer.save(product_info=product_info)
+
+
+class ProductDetailView(generics.RetrieveAPIView):
+    """Детальный просмотр товара с изображениями"""
+    queryset = ProductInfo.objects.select_related('product', 'shop')
+    serializer_class =  ProductInfoDetailSerializer
+    permission_classes = [AllowAny]

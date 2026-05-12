@@ -9,6 +9,7 @@ https://docs.djangoproject.com/en/5.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
+import os
 from datetime import timedelta
 from pathlib import Path
 
@@ -75,10 +76,12 @@ INSTALLED_APPS = [
     'django_filters',
     'django_extensions',
     'drf_spectacular',
+    'easy_thumbnails',
 
     'backend',
 
     'baton.autodiscover',
+
 ]
 
 MIDDLEWARE = [
@@ -241,3 +244,20 @@ CELERY_BEAT_SCHEDULE = {
         'schedule': crontab(hour=3, minute=0)
     },
 }
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+THUMBNAIL_ALIASES = {
+    '': {
+        'avatar_small': {'size': (50, 50), 'crop': True},
+        'avatar_medium': {'size': (200, 200), 'crop': True},
+        'product_thumb': {'size': (150, 150), 'crop': False},
+        'product_detail': {'size': (600, 600), 'crop': False},
+    },
+}
+
+# Качество JPEG (по умолчанию 85)
+THUMBNAIL_QUALITY = 85
+# Использовать субдиректории для кеша
+THUMBNAIL_SUBDIR = 'thumbnails'
