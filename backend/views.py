@@ -3,6 +3,8 @@ import yaml
 from django.contrib.auth import authenticate, login
 from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
+from django.conf import settings
+from social_django.utils import psa, load_strategy, load_backend
 
 from django.shortcuts import render, redirect, get_object_or_404
 from drf_spectacular.utils import extend_schema
@@ -18,7 +20,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.views import APIView
 from django.http import HttpResponse, JsonResponse, Http404
 from rest_framework.viewsets import ModelViewSet
-
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from backend.forms import LoginForm
 from backend.models import User, Shop, Category, Product, ProductInfo, Parameter, ProductParameter, \
@@ -421,3 +423,57 @@ class ProductDetailView(generics.RetrieveAPIView):
     queryset = ProductInfo.objects.select_related('product', 'shop')
     serializer_class =  ProductInfoDetailSerializer
     permission_classes = [AllowAny]
+
+
+class SocialAuthRedirectView(APIView):
+    """URl для начала процесса авторизации. Возвращает URL для редиректа на платформу (в данном случае Github)"""
+    permission_classes = [AllowAny]
+
+    def get(self, request, provider):
+        """GET /api/auth/social/login/github/ . Возвращает URL для редиректа"""
+
+        if provider == 'github':
+            client_id = settings.SOCIAL_AUTH_GITHUB_KEY
+            redirect_uri = request.build_absolute_uri(f'/complete/{provider}/')
+            auth_url = f'https://github.com/login/oauth/authorize?client_id={client_id}&redirect_uri={redirect_uri}'
+
+            return Response({'authorization_url': auth_url})
+
+        return Response({'error': 'Provider not supported'}, status=404)
+
+
+
+class SocialAuthCompleteView(APIView):
+    """URL для обработки обратного вызова (callback) от платформы. Обменивает 'code' на JWT токен"""
+    permission_classes = [AllowAny]
+
+    def post(self, request, provider):
+        """POST /api/auth/social/complete/github/"""
+        code = request.data.get('code')
+
+        if not code:
+            return Response({'error': 'Code parameter missing'}, status=status.HTTP_400_BAD_REQUEST)
+
+        strategy = load_strategy()
+        backend = load_backend(strategy=strategy, name=provider, redirect_uri='')
+
+        try:
+            # Обмениваем code на access_token через API платформы и получаем пользователя
+            user = backend.do_auth(code)
+
+            if user and user.is_active:
+                # Если пользователь есть и активен, генерируем JWT токены
+                refresh = RefreshToken.for_user(user)
+                return Response({
+                    'refresh': str(refresh),
+                    'access': str(refresh.access_token),
+                    'user': {
+                        'id': user.id,
+                        'username': user.username,
+                        'email': user.email,
+                    }
+                })
+
+            return Response({'error': 'Authentication failed'}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)

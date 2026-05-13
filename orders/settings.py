@@ -12,10 +12,13 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from datetime import timedelta
 from pathlib import Path
+from dotenv import load_dotenv
 
 from celery.schedules import crontab
 
 # from django_rest_passwordreset.models import AUTH_USER_MODEL
+
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -80,6 +83,7 @@ INSTALLED_APPS = [
     'drf_spectacular',
     'easy_thumbnails',
 
+    'social_django',
     'backend',
 
     'baton.autodiscover',
@@ -146,6 +150,20 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+AUTHENTICATION_BACKENDS = (
+    'social_core.backends.github.GithubOAuth2', # Бэкенд для гитхаба
+    'django.contrib.auth.backends.ModelBackend' # Стандартный бэкенд для входа по username/password
+)
+
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/'
+
+SOCIAL_AUTH_GITHUB_KEY = os.getenv('GITHUB_SOCIAL_AUTH_KEY')
+SOCIAL_AUTH_GITHUB_SECRET = os.getenv('GITHUB_SOCIAL_AUTH_SECRET')
+
+if not SOCIAL_AUTH_GITHUB_KEY:
+    print('Внимание! GITHUB_SOCIAL_AUTH_KEY не найден в файле .env !')
 
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/

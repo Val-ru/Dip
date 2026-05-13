@@ -26,7 +26,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from backend.views import SupplierUpdate, ProductListView, product_view, \
     OrderListView, ProductSearchViewSet, OrderViewSet, ContactViewSet, RegisterView, UserProfileView, AvatarUploadView, \
-    ProductImageUploadView, ProductDetailView
+    ProductImageUploadView, ProductDetailView, SocialAuthRedirectView, SocialAuthCompleteView
 
 r = DefaultRouter()
 r.register('product-search', ProductSearchViewSet)
@@ -36,6 +36,10 @@ r.register('contacts', ContactViewSet, basename='contact')
 urlpatterns = [
     path('baton/', include('baton.urls')),
     path('admin/', admin.site.urls),
+
+    path('', include('social_django.urls', namespace='social')),
+    path('api/auth/social/login/<str:provider>/', SocialAuthRedirectView.as_view(), name='social_login'),
+    path('api/auth/social/complete/<str:provider>/', SocialAuthCompleteView.as_view(), name='social_complete'),
 
     path('api/profile/', UserProfileView.as_view(), name='profile'),
     path('api/upload-avatar/', AvatarUploadView.as_view(), name='upload_product_image'),
