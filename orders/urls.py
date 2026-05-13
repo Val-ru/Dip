@@ -37,8 +37,8 @@ urlpatterns = [
     path('baton/', include('baton.urls')),
     path('admin/', admin.site.urls),
 
-    path('api/profile', UserProfileView.as_view(), name='profile'),
-    path('api/upload-avatar/', AvatarUploadView.as_view(), name='upload_avatar'),
+    path('api/profile/', UserProfileView.as_view(), name='profile'),
+    path('api/upload-avatar/', AvatarUploadView.as_view(), name='upload_product_image'),
     path('api/upload-product-image/', ProductImageUploadView.as_view(), name='upload_avatar'),
     path('api/products/<int:pk>/', ProductDetailView.as_view(), name='product_detail'),
 

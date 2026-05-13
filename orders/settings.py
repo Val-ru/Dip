@@ -62,6 +62,8 @@ BATON = {
 
 INSTALLED_APPS = [
 
+    'cachalot',
+
     'baton',
 
     'django.contrib.admin',
@@ -261,3 +263,27 @@ THUMBNAIL_ALIASES = {
 THUMBNAIL_QUALITY = 85
 # Использовать субдиректории для кеша
 THUMBNAIL_SUBDIR = 'thumbnails'
+
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django_redis.cache.RedisCache',
+        'LOCATION': 'redis://127.0.0.1:6379/1',
+        'OPTIONS': {
+            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+            # 'PASSWORD': '',
+        }
+    }
+}
+
+# Включаем кэширование
+CACHALOT_ENABLED = True
+# Кэш на 15 минут (None = бесконечно)
+CACHALOT_TIMEOUT = 60 * 15
+# Используется стандартный кэш
+CACHALOT_CACHE = 'default'
+# НЕ кэшируем: системные таблицы, токены
+CACHALOT_UNCACHABLE_TABLES = (
+    'django_migrations',
+    'backend_confirmemailtoken'
+)
