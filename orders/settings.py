@@ -84,6 +84,7 @@ INSTALLED_APPS = [
     'easy_thumbnails',
 
     'social_django',
+    'silk',
     'backend',
 
     'baton.autodiscover',
@@ -91,6 +92,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'silk.middleware.SilkyMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -315,3 +317,13 @@ ROLLBAR = {
     'branch': 'master',
     'root': os.path.dirname(os.path.abspath(__file__)), # для правильной группировки ошибок
 }
+
+SILKY_PYTHON_PROFILER = True
+# Не сохраняем тело запроса\ответа больше 1КВ
+SILKY_MAX_REQUEST_BODY_SIZE = 1024
+SILKY_MAX_RESPONSE_BODY_SIZE = 1024
+SILKY_AUTHENTICATION = True
+SILKY_AUTHORISATION = True
+
+# Для боевого сервера нужно ограничить доступ только для суперпользователей
+# SILKY_PERMISSIONS = lambda user: user.is_superuser

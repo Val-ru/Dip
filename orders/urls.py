@@ -61,3 +61,5 @@ urlpatterns = [
     path('orders/', OrderListView.as_view()),
     path('test-rollbar/', RollbarTestView.as_view(), name='test-rollbar'),
 ] + r.urls + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+urlpatterns += [path('silk/', include('silk.urls', namespace='silk'))]
