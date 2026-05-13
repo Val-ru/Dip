@@ -98,6 +98,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'rollbar.contrib.django.middleware.RollbarNotifierMiddleware',
 ]
 
 ROOT_URLCONF = 'orders.urls'
@@ -217,6 +218,8 @@ REST_FRAMEWORK = {
     ],
     'SEARCH_PARAM': 'find',
     'ORDERING_PARAM': 'ord',
+
+    'EXCEPTION_HANDLER': 'rollbar.contrib.django_rest_framework.post_exception_handler'
 }
 SPECTACULAR_SETTINGS = {
     'TITLE': 'API Магазина',
@@ -305,3 +308,10 @@ CACHALOT_UNCACHABLE_TABLES = (
     'django_migrations',
     'backend_confirmemailtoken'
 )
+
+ROLLBAR = {
+    'access_token': 'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTOOOOOOOOOOOOOKKKKKKKKKKKEEEEEEEEEENNNNN',
+    'environment': 'development' if DEBUG else 'production',
+    'branch': 'master',
+    'root': os.path.dirname(os.path.abspath(__file__)), # для правильной группировки ошибок
+}

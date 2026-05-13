@@ -477,3 +477,12 @@ class SocialAuthCompleteView(APIView):
             return Response({'error': 'Authentication failed'}, status=status.HTTP_400_BAD_REQUEST)
         except Exception as e:
             return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class RollbarTestView(APIView):
+    """Тестовый api для проверки работы Rollbar. Вызывает исключение, которое должно отправится в Rollbar"""
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        # Намерено вызываем исключение
+        raise Exception('Текстовое исключение для Rollbar!')

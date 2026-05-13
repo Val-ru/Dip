@@ -26,7 +26,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from backend.views import SupplierUpdate, ProductListView, product_view, \
     OrderListView, ProductSearchViewSet, OrderViewSet, ContactViewSet, RegisterView, UserProfileView, AvatarUploadView, \
-    ProductImageUploadView, ProductDetailView, SocialAuthRedirectView, SocialAuthCompleteView
+    ProductImageUploadView, ProductDetailView, SocialAuthRedirectView, SocialAuthCompleteView, RollbarTestView
 
 r = DefaultRouter()
 r.register('product-search', ProductSearchViewSet)
@@ -59,4 +59,5 @@ urlpatterns = [
 
     path('product-search/<int:id>/', product_view, name='product_detail'),
     path('orders/', OrderListView.as_view()),
+    path('test-rollbar/', RollbarTestView.as_view(), name='test-rollbar'),
 ] + r.urls + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
