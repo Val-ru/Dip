@@ -37,13 +37,13 @@ urlpatterns = [
     path('baton/', include('baton.urls')),
     path('admin/', admin.site.urls),
 
-    path('', include('social_django.urls', namespace='social')),
+    # path('', include('social_django.urls', namespace='social')),
     path('api/auth/social/login/<str:provider>/', SocialAuthRedirectView.as_view(), name='social_login'),
-    path('api/auth/social/complete/<str:provider>/', SocialAuthCompleteView.as_view(), name='social_complete'),
+    path('complete/<str:provider>/', SocialAuthCompleteView.as_view(), name='social_complete'),
 
     path('api/profile/', UserProfileView.as_view(), name='profile'),
-    path('api/upload-avatar/', AvatarUploadView.as_view(), name='upload_product_image'),
-    path('api/upload-product-image/', ProductImageUploadView.as_view(), name='upload_avatar'),
+    path('api/upload-avatar/', AvatarUploadView.as_view(), name='upload_avatar'),
+    path('api/upload-product-image/', ProductImageUploadView.as_view(), name='upload_product_image'),
     path('api/products/<int:pk>/', ProductDetailView.as_view(), name='product_detail'),
 
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),

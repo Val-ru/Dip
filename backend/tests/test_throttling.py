@@ -64,7 +64,7 @@ class ThrottlingTestCase(TestCase):
         url = '/api/products-list/'
         # 51 запрос от неавторизованного
         for i in range(51):
-            response = self.client.post(url)
+            response = self.client.get(url)
 
             if i < 50:
                 self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -100,7 +100,7 @@ class ThrottlingTestCase(TestCase):
             price_rrc=1200,
             quantity=10
         )
-        url = '/api/orders/basket/add'
+        url = '/api/orders/basket/add/'
 
         # 101 запрос на добавление
         for i in range(101):
@@ -112,7 +112,7 @@ class ThrottlingTestCase(TestCase):
 
             if i < 100:
                 # Первые 100 должны пройти
-                self.assertEqual(response.status_code, [status.HTTP_200_OK, status.HTTP_400_BAD_REQUEST])
+                self.assertIn(response.status_code, [status.HTTP_200_OK, status.HTTP_400_BAD_REQUEST])
             else:
                 # 101-й запрос должен быть отклонен
                 self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)

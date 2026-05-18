@@ -183,8 +183,6 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
-
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
@@ -265,7 +263,7 @@ CELERY_TASK_TIME_LIMIT = 30 * 60
 # Периодические задачи (каждый день в 3:00 ночи)
 CELERY_BEAT_SCHEDULE = {
     'cleanup-old-baskets': {
-        'task': 'backend.task.cleanup_old_baskets_task',
+        'task': 'backend.tasks.cleanup_old_baskets_task',
         'schedule': crontab(hour=3, minute=0)
     },
 }
@@ -299,6 +297,9 @@ CACHES = {
     }
 }
 
+SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
+SESSION_CACHE_ALIAS = 'default'
+
 # Включаем кэширование
 CACHALOT_ENABLED = True
 # Кэш на 15 минут (None = бесконечно)
@@ -312,10 +313,10 @@ CACHALOT_UNCACHABLE_TABLES = (
 )
 
 ROLLBAR = {
-    'access_token': 'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTOOOOOOOOOOOOOKKKKKKKKKKKEEEEEEEEEENNNNN',
+    'access_token': os.getenv('ROLLBAR_ACCESS_TOKEN'),
     'environment': 'development' if DEBUG else 'production',
     'branch': 'master',
-    'root': os.path.dirname(os.path.abspath(__file__)), # для правильной группировки ошибок
+    'root': os.path.dirname(os.path.abspath(__file__)), # для правильной группировки ошибок (или просто BASE_DIR)
 }
 
 SILKY_PYTHON_PROFILER = True
@@ -327,3 +328,6 @@ SILKY_AUTHORISATION = True
 
 # Для боевого сервера нужно ограничить доступ только для суперпользователей
 # SILKY_PERMISSIONS = lambda user: user.is_superuser
+
+STATIC_URL = '/static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')

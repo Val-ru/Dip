@@ -1,3 +1,4 @@
+import secrets
 
 import yaml
 from django.contrib.auth import authenticate, login
@@ -5,6 +6,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
 from django.conf import settings
 from social_django.utils import psa, load_strategy, load_backend
+from social_core.backends.oauth import BaseOAuth2
 
 from django.shortcuts import render, redirect, get_object_or_404
 from drf_spectacular.utils import extend_schema
@@ -67,6 +69,7 @@ class RegisterView(generics.CreateAPIView):
 
 
 class SupplierUpdate(APIView):
+    """API для загрузки прайс-листа поставщика (магазина)"""
     permission_classes = [IsAuthenticated]
     throttle_classes = [SupplierUpdateThrottle]
 
@@ -276,6 +279,7 @@ class OrderViewSet(viewsets.ModelViewSet):
             401: 'Не авторизован'},
         tags=['Заказы']
     )
+
     @action(detail=False, methods=['post'], url_path='basket/checkout')
     def checkout(self, request):
         """Оформление заказа (превращаем корзину в заказ)"""
@@ -434,8 +438,20 @@ class SocialAuthRedirectView(APIView):
 
         if provider == 'github':
             client_id = settings.SOCIAL_AUTH_GITHUB_KEY
-            redirect_uri = request.build_absolute_uri(f'/complete/{provider}/')
-            auth_url = f'https://github.com/login/oauth/authorize?client_id={client_id}&redirect_uri={redirect_uri}'
+            redirect_uri = 'http://127.0.0.1:8000/complete/github/'
+
+            # Генерируем случайный state для защиты от CSRF
+            state = secrets.token_urlsafe(16)
+            # Сохраняем state в сессии для послудующей проверки
+            request.session['oauth_state'] = state
+            request.session.save()
+
+            auth_url = (
+                f'https://github.com/login/oauth/authorize'
+                f'?client_id={client_id}'
+                f'&redirect_uri={redirect_uri}'
+                f'&state={state}'
+            )
 
             return Response({'authorization_url': auth_url})
 
@@ -447,15 +463,23 @@ class SocialAuthCompleteView(APIView):
     """URL для обработки обратного вызова (callback) от платформы. Обменивает 'code' на JWT токен"""
     permission_classes = [AllowAny]
 
-    def post(self, request, provider):
+
+    def get(self, request, provider):
         """POST /api/auth/social/complete/github/"""
-        code = request.data.get('code')
+        code = request.GET.get('code')
+        state = request.GET.get('state')
 
         if not code:
             return Response({'error': 'Code parameter missing'}, status=status.HTTP_400_BAD_REQUEST)
 
+        # Проверяем state
+        saved_state = request.session.get('oauth_state')
+        if not state or state != saved_state:
+            return Response({'error': 'Invalid state parameter'}, status=400)
+
+        # Загружаем бэкенд в ручную
         strategy = load_strategy()
-        backend = load_backend(strategy=strategy, name=provider, redirect_uri='')
+        backend = load_backend(strategy=strategy, name=provider, redirect_uri='http://127.0.0.1:8000/complete/github/')
 
         try:
             # Обмениваем code на access_token через API платформы и получаем пользователя
@@ -485,4 +509,4 @@ class RollbarTestView(APIView):
 
     def get(self, request):
         # Намерено вызываем исключение
-        raise Exception('Текстовое исключение для Rollbar!')
+        raise Exception('Тестовое исключение для Rollbar!')
