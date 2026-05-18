@@ -1,0 +1,128 @@
+### Готовые запросы для Postman ###
+
+GET http:/localhost:8000/
+
+### При первой регистрации нужно регистрироваться как 'shop' ###
+
+### ---- СЦЕНАРИЙ ДЛЯ ПОСТАВЩИКА ---- ###
+
+### 1. Регистрация ###
+
+POST http:/localhost:8000/api/register
+Content-Type: application/json
+Body:
+
+{
+    "username": "customer",
+    "email": "customer@example.com",
+    "type": "shop",
+    "password": "customer123",
+    "password2": "customer123"
+}
+
+### 2. Получение токена (вход) ###
+### ВНИМАНИЕ! Сохраните токен! Он понадобится для всех следующих запросов. ###
+
+POST http://127.0.0.1:8000/api/token/
+Content-Type: application/json
+
+Body:
+
+{
+    "username": "customer",
+    "password": "customer123"
+}
+
+### 3. Загрузить прайс-лист ###
+
+POST http:/localhost:8000/api/supplier-update/
+
+Body:
+multipart/form-data, поле file с YAML
+
+### 4. Просмотр своих товаров ###
+
+GET http:/localhost:8000/api/products-list/?shop_id=1
+Body: (с токеном)
+
+
+### ---- СЦЕНАРИЙ ДЛЯ ПОКУПАТЕЛЯ ---- ###
+
+### 1. Регистрация ###
+
+POST http:/localhost:8000/api/register
+Content-Type: application/json
+
+Body:
+{"username": "john", "email": "john@mail.ru", "type": "consumer", "password": "123", "password2": "123"}
+
+### 2. Вход (получение токена) ###
+### ВНИМАНИЕ! Сохраните токен! Он понадобится для всех следующих запросов. ###
+
+POST http://127.0.0.1:8000/api/token/
+Content-Type: application/json
+
+Body: {"username": "john", "password": "123"}
+
+### 3. Просмотр товаров ###
+
+GET http:/localhost:8000/api/products-list/
+
+### 4. Добавить товар в корзину ###
+
+POST http:/localhost:8000/api/orders/basket/add/
+Content-Type: application/json
+
+Body:
+{"product_info_id": 1, "shop_id": 1, "quantity": 2}
+
+### 5. Просмотр корзины ###
+
+GET http:/localhost:8000/api/orders/basket/
+
+### 6. Добавить контакт (адрес) ###
+
+POST http:/localhost:8000/api/contacts/
+
+Body:
+{"type": "home", "city": "Москва", "phone": "+79991234567", "street": "Тверская", "house": "15"}
+
+### 7. Оформление заказа ###
+
+POST http:/localhost:8000/api/orders/basket/checkout/
+
+Body: {"contact_id": 1}
+
+### 8. История заказов ###
+
+GET http:/localhost:8000/api/orders/history/
+
+### 9. Загрузить аватар ###
+
+POST http:/localhost:8000/api/upload-avatar/
+
+Body: multipart/form-data с файлом
+
+### 10. Получить профиль ###
+
+GET http:/localhost:8000/api/profile/
+
+
+### Также API предоставляет возможность авторизации через GitHub ###
+### ---- СЦЕНАРИЙ ДЛЯ СОЦИАЛЬНОЙ АВТОРИЗАЦИИ ---- ###
+
+### 1. Получение URL для входа ###
+
+GET http:/localhost:8000/api/auth/social/login/github/
+
+### 2. Перейти по полученному URL ###
+
+GET (открыть полученный URL в браузере)
+
+### 3. Нажать "Authorize" ###
+
+    (произойдет перенаправление на /complete/github/?code=...
+
+### 4. Получить JWT токены ###
+
+GET (автоматически)
