@@ -9,3 +9,5 @@ wheels/
 .DS_Store
 .env
 .vscode/
+db.sqlite3
+*.sqlite3
