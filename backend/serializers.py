@@ -197,7 +197,7 @@ class ContactCreateSerializer(BaseContactSerializer):
     class Meta:
         model = Contact
         fields = (
-            'type', 'city', 'phone', 'street', 'house',
+            'id', 'type', 'city', 'phone', 'street', 'house',
             'structure', 'building', 'apartment'
         )
 
@@ -206,6 +206,7 @@ class ContactCreateSerializer(BaseContactSerializer):
         request = self.context.get('request')
         validated_data['user'] = request.user
         return super().create(validated_data)
+
 
 class UserRegistrationSerializer(serializers.ModelSerializer):
     """Простой сериализатор для регистрации пользователя"""
@@ -231,7 +232,6 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
             'email': 'Email адрес',
             'type': 'Тип пользователя: consumer (покупатель) shop (магазин)',
         }
-
 
     def validate(self, attrs):
         """Проверка совпадения паролей"""

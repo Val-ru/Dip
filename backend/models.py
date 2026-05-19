@@ -55,6 +55,7 @@ STATE_CHOICES = (
 ('basket', 'Статус корзины')
 )
 
+
 class User(AbstractUser):
     type = models.CharField(
         verbose_name='Тип пользователя',
@@ -72,48 +73,6 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.username
-
-
-# class User(models.Model):
-#
-#     username_validator = UnicodeUsernameValidator()
-#
-#     username = models.CharField(
-#         _('username'),
-#         max_length=100,
-#         help_text=_('Required. 100 characters or fewer. Letters, digits and @/./+/-/_ only.'),
-#         validators=[username_validator],
-#         error_messages={
-#             'unique': _('A user with that username already exists.')
-#         }
-#     )
-#     email = models.EmailField(_('email address'), unique=True)
-#     first_name = models.CharField(_('first_name'), max_length=30, blank=True)
-#     last_name = models.CharField(_('last_name'), max_length=30, blank=True)
-#
-#
-#     is_active = models.BooleanField(
-#         _('active'),
-#         default=True,
-#         help_text=_(
-#             'Designates whether this user should be treated as active. '
-#             'Unselect this instead of deleting accounts.'
-#         )
-#     )
-#
-#     type = models.CharField(verbose_name='Тип пользователя', choices=USER_TYPE_CHOICES, max_length=10, default='consumer')
-#
-#     objects = UserManager()
-#     USERNAME_FIELD = 'email'
-#     REQUIRED_FIELDS = []
-#
-#     def __str__(self):
-#         return f'{self.first_name} {self.last_name}'
-#
-#     class Meta:
-#         verbose_name = 'Пользователь'
-#         verbose_name_plural = 'Список пользователей'
-#         ordering = ('email',)
 
 
 class Shop(models.Model):
@@ -166,7 +125,7 @@ class ProductInfo(models.Model):
     name = models.CharField(max_length=50)
     quantity = models.IntegerField(default=0, validators=[MinValueValidator(0)])
     price = models.IntegerField()
-    price_rrc = models.IntegerField()
+    price_rrc = models.IntegerField(blank=True, null=True)
 
     class Meta:
         verbose_name = 'Информация о продукте'
@@ -256,9 +215,9 @@ class Contact(models.Model):
         ordering = ('-id',) # Сортировка по новизне
 
 class Order(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='orders')
-    dt = models.DateTimeField(auto_now_add=True)
-    status = models.CharField(choices=STATE_CHOICES, max_length=20, default='basket')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='orders', db_index=True)
+    dt = models.DateTimeField(auto_now_add=True, db_index=True)
+    status = models.CharField(choices=STATE_CHOICES, max_length=20, default='basket', db_index=True)
     contact = models.ForeignKey(Contact, on_delete=models.CASCADE, null=True, blank=True)
 
     def __str__(self):
@@ -271,8 +230,8 @@ class Order(models.Model):
 
 
 class OrderItem(models.Model):
-    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='ordered_items')
-    product_info = models.ForeignKey(ProductInfo, on_delete=models.CASCADE, related_name='ordered_items')
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='ordered_items', db_index=True)
+    product_info = models.ForeignKey(ProductInfo, on_delete=models.CASCADE, related_name='ordered_items', db_index=True)
     shop = models.ForeignKey(Shop, on_delete=models.CASCADE, related_name='ordered_items')
     quantity = models.IntegerField(default=1, validators=[MinValueValidator(1)])
 
@@ -290,6 +249,7 @@ class OrderItem(models.Model):
     def total_price(self):
         """Общая стоимость позиции"""
         return self.unit_price * self.quantity
+
 
 class ConfirmEmailToken(models.Model):
 

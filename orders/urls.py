@@ -24,9 +24,9 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, Sp
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from backend.views import SupplierUpdate, ProductListView, product_view, \
-    OrderListView, ProductSearchViewSet, OrderViewSet, ContactViewSet, RegisterView, UserProfileView, AvatarUploadView, \
-    ProductImageUploadView, ProductDetailView, SocialAuthRedirectView, SocialAuthCompleteView, RollbarTestView
+from backend.views import SupplierUpdate, ProductListView, OrderListView, ProductSearchViewSet, \
+    OrderViewSet, ContactViewSet, RegisterView, UserProfileView, AvatarUploadView, \
+    ProductImageUploadView, ProductDetailView, RollbarTestView, GetJWTByUserIdView
 
 r = DefaultRouter()
 r.register('product-search', ProductSearchViewSet)
@@ -37,9 +37,10 @@ urlpatterns = [
     path('baton/', include('baton.urls')),
     path('admin/', admin.site.urls),
 
-    # path('', include('social_django.urls', namespace='social')),
-    path('api/auth/social/login/<str:provider>/', SocialAuthRedirectView.as_view(), name='social_login'),
-    path('complete/<str:provider>/', SocialAuthCompleteView.as_view(), name='social_complete'),
+    path('', include('social_django.urls', namespace='social')),
+    path('api/get-jwt-by-user-id/', GetJWTByUserIdView.as_view(), name='get_jwt_by_user_id'),
+    # path('api/auth/social/login/<str:provider>/', SocialAuthRedirectView.as_view(), name='social_login'),
+    # path('complete/<str:provider>/', SocialAuthCompleteView.as_view(), name='social_complete'),
 
     path('api/profile/', UserProfileView.as_view(), name='profile'),
     path('api/upload-avatar/', AvatarUploadView.as_view(), name='upload_avatar'),
@@ -57,7 +58,6 @@ urlpatterns = [
     path('api/products-list/', ProductListView.as_view(), name='список товаров'),
     path('api/supplier-update/', SupplierUpdate.as_view(), name='обновление прайса'),
 
-    path('product-search/<int:id>/', product_view, name='product_detail'),
     path('orders/', OrderListView.as_view()),
     path('test-rollbar/', RollbarTestView.as_view(), name='test-rollbar'),
 ] + r.urls + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

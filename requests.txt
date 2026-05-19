@@ -1,6 +1,6 @@
 ### Готовые запросы для Postman ###
 
-GET http:/localhost:8000/
+GET http://127.0.0.1:8000/
 
 ### При первой регистрации нужно регистрироваться как 'shop' ###
 
@@ -8,7 +8,7 @@ GET http:/localhost:8000/
 
 ### 1. Регистрация ###
 
-POST http:/localhost:8000/api/register
+POST http://127.0.0.1:8000/api/register/
 Content-Type: application/json
 Body:
 
@@ -35,14 +35,18 @@ Body:
 
 ### 3. Загрузить прайс-лист ###
 
-POST http:/localhost:8000/api/supplier-update/
+POST http://127.0.0.1:8000/api/supplier-update/
 
 Body:
 multipart/form-data, поле file с YAML
 
-### 4. Просмотр своих товаров ###
+В поле KEY нужно прописать file, далее из списка выбираем формат FILE,
+затем прикрепляем ЗАНОВО ВРУЧНУЮ файл с товарами, а не из выпадающего списка
 
-GET http:/localhost:8000/api/products-list/?shop_id=1
+### 4. Просмотр своих товаров ###
+### Правильно вводите свой shop_id! Обычно при первых созданиях это значение от 1 до 5 ###
+
+GET http://127.0.0.1:8000/api/products-list/?shop_id=1
 Body: (с токеном)
 
 
@@ -50,11 +54,17 @@ Body: (с токеном)
 
 ### 1. Регистрация ###
 
-POST http:/localhost:8000/api/register
+POST http://127.0.0.1:8000/api/register/
 Content-Type: application/json
 
 Body:
-{"username": "john", "email": "john@mail.ru", "type": "consumer", "password": "123", "password2": "123"}
+{
+    "username": "john",
+    "email": "john@example.com",
+    "type": "consumer",
+    "password": "123",
+    "password2": "123"
+}
 
 ### 2. Вход (получение токена) ###
 ### ВНИМАНИЕ! Сохраните токен! Он понадобится для всех следующих запросов. ###
@@ -66,63 +76,112 @@ Body: {"username": "john", "password": "123"}
 
 ### 3. Просмотр товаров ###
 
-GET http:/localhost:8000/api/products-list/
+GET http://127.0.0.1:8000/api/products-list/
 
 ### 4. Добавить товар в корзину ###
+Рекомендуется добавлять несколько товаров, чтобы следующим шагом сразу проверить удаление товара.
 
-POST http:/localhost:8000/api/orders/basket/add/
+POST http://127.0.0.1:8000/orders/basket/add/
 Content-Type: application/json
 
 Body:
 {"product_info_id": 1, "shop_id": 1, "quantity": 2}
 
+
 ### 5. Просмотр корзины ###
 
-GET http:/localhost:8000/api/orders/basket/
+GET http://127.0.0.1:8000/orders/basket/
 
-### 6. Добавить контакт (адрес) ###
+### 6. Удаление из корзины ###
 
-POST http:/localhost:8000/api/contacts/
+DELETE http://localhost:8000/orders/basket/item/4/remove/
+
+
+### 7. Добавить контакт (адрес) ###
+
+POST http://127.0.0.1:8000/contacts/
 
 Body:
 {"type": "home", "city": "Москва", "phone": "+79991234567", "street": "Тверская", "house": "15"}
 
-### 7. Оформление заказа ###
 
-POST http:/localhost:8000/api/orders/basket/checkout/
+### 8. Просмотр контакта ###
+Сохраните id контакта! Он понадобится для оформления заказа.
+
+GET http://127.0.0.1:8000/contacts/6/
+
+### 9. Оформление заказа ###
+
+POST http://127.0.0.1:8000/orders/basket/checkout/
 
 Body: {"contact_id": 1}
 
-### 8. История заказов ###
+### 10. История заказов ###
 
-GET http:/localhost:8000/api/orders/history/
+GET http://127.0.0.1:8000/orders/history/
 
-### 9. Загрузить аватар ###
+### 11. Загрузить аватар ###
 
-POST http:/localhost:8000/api/upload-avatar/
+POST http://127.0.0.1:8000/api/upload-avatar/
 
 Body: multipart/form-data с файлом
+В поле KEY нужно прописать avatar
 
-### 10. Получить профиль ###
+### 12. Получить профиль ###
 
-GET http:/localhost:8000/api/profile/
+GET http://127.0.0.1:8000/api/profile/
 
 
-### Также API предоставляет возможность авторизации через GitHub ###
+
+### Также API предоставляет возможность авторизации через Google ###
+
 ### ---- СЦЕНАРИЙ ДЛЯ СОЦИАЛЬНОЙ АВТОРИЗАЦИИ ---- ###
 
-### 1. Получение URL для входа ###
 
-GET http:/localhost:8000/api/auth/social/login/github/
+Рекомендуется выполнять в браузере Chrome
 
-### 2. Перейти по полученному URL ###
+### 1. Вход через Google ###
 
-GET (открыть полученный URL в браузере)
+GET http://localhost:8000/login/google-oauth2/
 
-### 3. Нажать "Authorize" ###
+### 2. Выбрать аккаунт для авторизации ###
 
-    (произойдет перенаправление на /complete/github/?code=...
+### 3. Запрос на вход в сервис или приложение ###
+
+Нужно нажать "подтвердить" или "продолжить"
+    (произойдет перенаправление на /admin)
+
+Для обычного пользователя авторизация завершена. Для разработчика можно либо войти в систему,
+либо получить токен для дальнейшей работы в Postman.
 
 ### 4. Получить JWT токены ###
 
-GET (автоматически)
+Необходимо ввести свой user_id (можно посмотреть в админке)
+GET http://localhost:8000/api/get-jwt-by-user-id/?user_id=3
+
+
+ДОПОЛНИТЕЛЬНЫЕ МЕТОДЫ:
+
+
+### Изменение контакта: ###
+
+PATCH http://127.0.0.1:8000/contacts/3/
+
+Body:  {
+    "phone": "+79997654321",
+    "house": "100"
+}
+
+### Удаление контакта ###
+
+DELETE http://127.0.0.1:8000/contacts/4/
+
+Ответ в случае успеха: 204 No Content
+
+
+### Обновить свой токен ###
+
+Используется токен из переменной refresh
+POST http://127.0.0.1:8000/api/token/refresh/
+
+Body: {"refresh": "ваш токен из refresh"}

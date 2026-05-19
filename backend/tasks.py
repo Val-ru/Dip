@@ -6,7 +6,6 @@ from django.core.mail import send_mail
 
 User = get_user_model()
 
-
 @shared_task
 def send_welcome_email_task(user_id):
     """Отправка приветственного письма пользователю после регистрации"""
@@ -80,13 +79,12 @@ def cleanup_old_baskets_task():
     from django.utils import timezone
     from backend.models import Order
 
-
     cutoff_date = timezone.now() - timedelta(days=7)
 
-    old_baskets = Order.objects.filter(
+    old_baskets = Order.objects.select_related('user').filter(
         status='basket',
         dt__lt=cutoff_date,
-        ordere_items__isnull=True
+        ordered_items__isnull=True
     )
     count = old_baskets.count()
     old_baskets.delete()

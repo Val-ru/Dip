@@ -72,7 +72,7 @@ class ThrottlingTestCase(TestCase):
                 self.assertEqual(response.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
 
     def test_no_throttling_for_authenticated_on_products(self):
-        """Тест: авторизованны не ограничены в просмотре товаров"""
+        """Тест: авторизованные не ограничены в просмотре товаров"""
 
         # Авторизуемся
         self.client.force_authenticate(user=self.user)
@@ -100,7 +100,7 @@ class ThrottlingTestCase(TestCase):
             price_rrc=1200,
             quantity=10
         )
-        url = '/api/orders/basket/add/'
+        url = '/orders/basket/add/'
 
         # 101 запрос на добавление
         for i in range(101):

@@ -1,17 +1,14 @@
 import secrets
-
 import yaml
-from django.contrib.auth import authenticate, login
-from django.contrib.auth.forms import UserCreationForm
+
 from django.db import transaction
 from django.conf import settings
-from social_django.utils import psa, load_strategy, load_backend
-from social_core.backends.oauth import BaseOAuth2
+from social_django.utils import load_strategy, load_backend
 
 from django.shortcuts import render, redirect, get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework import status, generics, viewsets, permissions
-from rest_framework.decorators import action, permission_classes
+from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated, AllowAny
@@ -24,7 +21,6 @@ from django.http import HttpResponse, JsonResponse, Http404
 from rest_framework.viewsets import ModelViewSet
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from backend.forms import LoginForm
 from backend.models import User, Shop, Category, Product, ProductInfo, Parameter, ProductParameter, \
     Contact, Order, OrderItem
 from backend.serializers import ProductInfoSerializer, BasketSerializer, OrderSerializer, ContactSerializer, \
@@ -101,7 +97,6 @@ class SupplierUpdate(APIView):
         return JsonResponse({'Status': True, 'Message': 'Файл отправлен в обработку'})
 
 
-
 class ProductPagination(PageNumberPagination):
     page_size = 20
 
@@ -111,6 +106,7 @@ class ProductListView(ListAPIView):
     serializer_class = ProductInfoSerializer
     pagination_class = ProductPagination
     throttle_classes = [ProductListViewThrottle]
+    permission_classes = [AllowAny]
 
     def get_queryset(self):
         queryset = ProductInfo.objects.select_related('product', 'shop', 'product__category')
@@ -125,15 +121,6 @@ class ProductListView(ListAPIView):
             queryset = queryset.filter(product__category_id=category_id)
 
         return queryset
-
-# Получить продукт по id
-def product_view(request, id):
-    try:
-        data = ProductInfo.objects.get(id=id)
-    except ProductInfo.DoesNotExist:
-        raise Http404('Товар не найден')
-
-    return render(request, 'detailview.html', {'data': data})
 
 
 class ProductSearchViewSet(ModelViewSet):
@@ -193,6 +180,7 @@ class OrderViewSet(viewsets.ModelViewSet):
         responses={200: BasketSerializer, 401: 'Не авторизован'},
         tags=['Корзина']
     )
+
     @action(detail=False, methods=['get'], url_path='basket')
     def basket(self, request):
         """Просмотр корзины"""
@@ -207,6 +195,7 @@ class OrderViewSet(viewsets.ModelViewSet):
         responses={200: BasketSerializer, 400: 'Ошибка валидации', 401: 'Не авторизован'},
         tags=['Корзина']
     )
+
     @action(detail=False, methods=['post'], url_path='basket/add')
     def add_to_basket(self, request):
         """Добавление товара в корзину"""
@@ -279,7 +268,6 @@ class OrderViewSet(viewsets.ModelViewSet):
             401: 'Не авторизован'},
         tags=['Заказы']
     )
-
     @action(detail=False, methods=['post'], url_path='basket/checkout')
     def checkout(self, request):
         """Оформление заказа (превращаем корзину в заказ)"""
@@ -311,7 +299,6 @@ class OrderViewSet(viewsets.ModelViewSet):
             },
             status=status.HTTP_200_OK
         )
-
 
     @action(detail=False, methods=['get'], url_path='history')
     def order_history(self, request):
@@ -364,7 +351,6 @@ class ContactViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         """Пользователь видит только свои контакты (фильтрация по пользователю)"""
         return Contact.objects.filter(user=self.request.user)
-
 
     def get_serializer_class(self):
         """Для создания используем специальный сериализатор"""
@@ -429,78 +415,124 @@ class ProductDetailView(generics.RetrieveAPIView):
     permission_classes = [AllowAny]
 
 
-class SocialAuthRedirectView(APIView):
-    """URl для начала процесса авторизации. Возвращает URL для редиректа на платформу (в данном случае Github)"""
-    permission_classes = [AllowAny]
+# class SocialAuthRedirectView(APIView):
+#     """URl для начала процесса авторизации. Возвращает URL для редиректа на платформу (в данном случае Github)"""
+#
+#     permission_classes = [AllowAny]
+#     def get(self, request, provider):
+#         if provider == 'google-oauth2':
+#             client_id = settings.SOCIAL_AUTH_GOOGLE_OAUTH2_KEY
+#             redirect_uri = 'http://localhost:8000/complete/google-oauth2/'
+#             state = secrets.token_urlsafe(16)
+#             request.session['oauth_state'] = state
+#             request.session.save()
+#
+#             auth_url = (
+#                 f'https://accounts.google.com/o/oauth2/v2/auth'
+#                 f'?client_id={client_id}'
+#                 f'&redirect_uri={redirect_uri}'
+#                 f'&response_type=code'
+#                 f'&scope=email profile'
+#                 f'&state={state}'
+#             )
+#             return Response({'authorization_url': auth_url})
+#         return Response({'error': 'Provider not supported'}, status=404)
+#
+#
+#     # def get(self, request, provider):
+#     #     """GET /api/auth/social/login/github/ . Возвращает URL для редиректа"""
+#     #
+#     #     if provider == 'github':
+#     #         client_id = settings.SOCIAL_AUTH_GITHUB_KEY
+#     #         redirect_uri = 'http://localhost:8000/complete/github/'
+#     #
+#     #         # Генерируем случайный state для защиты от CSRF
+#     #         state = secrets.token_urlsafe(16)
+#     #         # Сохраняем state в сессии для послудующей проверки
+#     #         request.session['oauth_state'] = state
+#     #         request.session.save()
+#     #
+#     #         auth_url = (
+#     #             f'https://github.com/login/oauth/authorize'
+#     #             f'?client_id={client_id}'
+#     #             f'&redirect_uri={redirect_uri}'
+#     #             f'&state={state}'
+#     #         )
+#     #
+#     #         return Response({'authorization_url': auth_url})
+#     #
+#
+#
+# class SocialAuthCompleteView(APIView):
+#     """URL для обработки обратного вызова (callback) от платформы. Обменивает 'code' на JWT токен"""
+#     permission_classes = [AllowAny]
+#
+#
+#     def get(self, request, provider):
+#         """GET /complete/<provider>/"""
+#         code = request.GET.get('code')
+#         state = request.GET.get('state')
+#
+#         if not code:
+#             return Response({'error': 'Code parameter missing'}, status=status.HTTP_400_BAD_REQUEST)
+#
+#         # Проверяем state
+#         # saved_state = request.session.get('oauth_state')
+#         # if not state or state != saved_state:
+#         #     return Response({'error': 'Invalid state parameter'}, status=400)
+#         if provider == 'google-oauth2':
+#             redirect_uri = 'http://localhost:8000/complete/google-oauth2/'
+#         elif provider == 'github':
+#             redirect_uri = 'http://localhost:8000/complete/github/'
+#         else:
+#             return Response({'error': 'Unsupported provider'}, status=400)
+#
+#         # Загружаем бэкенд в ручную
+#         strategy = load_strategy()
+#         backend = load_backend(strategy=strategy, name=provider, redirect_uri=redirect_uri)
+#
+#         try:
+#             # Обмениваем code на access_token через API платформы и получаем пользователя
+#             user = backend.do_auth(code)
+#
+#             if user and user.is_active:
+#                 # Если пользователь есть и активен, генерируем JWT токены
+#                 refresh = RefreshToken.for_user(user)
+#                 return Response({
+#                     'refresh': str(refresh),
+#                     'access': str(refresh.access_token),
+#                     'user': {
+#                         'id': user.id,
+#                         'username': user.username,
+#                         'email': user.email,
+#                     }
+#                 })
+#
+#             return Response({'error': 'Authentication failed'}, status=status.HTTP_400_BAD_REQUEST)
+#         except Exception as e:
+#             return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
 
-    def get(self, request, provider):
-        """GET /api/auth/social/login/github/ . Возвращает URL для редиректа"""
 
-        if provider == 'github':
-            client_id = settings.SOCIAL_AUTH_GITHUB_KEY
-            redirect_uri = 'http://127.0.0.1:8000/complete/github/'
+class GetJWTByUserIdView(APIView):
+    """Получить JWT токен по ID пользователя (без авторизации)"""
+    permission_classes = [AllowAny]  # ← важно!
 
-            # Генерируем случайный state для защиты от CSRF
-            state = secrets.token_urlsafe(16)
-            # Сохраняем state в сессии для послудующей проверки
-            request.session['oauth_state'] = state
-            request.session.save()
+    def get(self, request):
+        user_id = request.query_params.get('user_id')
+        if not user_id:
+            return Response({'error': 'user_id required'}, status=400)
 
-            auth_url = (
-                f'https://github.com/login/oauth/authorize'
-                f'?client_id={client_id}'
-                f'&redirect_uri={redirect_uri}'
-                f'&state={state}'
-            )
-
-            return Response({'authorization_url': auth_url})
-
-        return Response({'error': 'Provider not supported'}, status=404)
-
-
-
-class SocialAuthCompleteView(APIView):
-    """URL для обработки обратного вызова (callback) от платформы. Обменивает 'code' на JWT токен"""
-    permission_classes = [AllowAny]
-
-
-    def get(self, request, provider):
-        """POST /api/auth/social/complete/github/"""
-        code = request.GET.get('code')
-        state = request.GET.get('state')
-
-        if not code:
-            return Response({'error': 'Code parameter missing'}, status=status.HTTP_400_BAD_REQUEST)
-
-        # Проверяем state
-        saved_state = request.session.get('oauth_state')
-        if not state or state != saved_state:
-            return Response({'error': 'Invalid state parameter'}, status=400)
-
-        # Загружаем бэкенд в ручную
-        strategy = load_strategy()
-        backend = load_backend(strategy=strategy, name=provider, redirect_uri='http://127.0.0.1:8000/complete/github/')
-
-        try:
-            # Обмениваем code на access_token через API платформы и получаем пользователя
-            user = backend.do_auth(code)
-
-            if user and user.is_active:
-                # Если пользователь есть и активен, генерируем JWT токены
-                refresh = RefreshToken.for_user(user)
-                return Response({
-                    'refresh': str(refresh),
-                    'access': str(refresh.access_token),
-                    'user': {
-                        'id': user.id,
-                        'username': user.username,
-                        'email': user.email,
-                    }
-                })
-
-            return Response({'error': 'Authentication failed'}, status=status.HTTP_400_BAD_REQUEST)
-        except Exception as e:
-            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        user = get_object_or_404(User, id=user_id)
+        refresh = RefreshToken.for_user(user)
+        return Response({
+            'refresh': str(refresh),
+            'access': str(refresh.access_token),
+            'user': {
+                'id': user.id,
+                'username': user.username,
+                'email': user.email,
+            }
+        })
 
 
 class RollbarTestView(APIView):

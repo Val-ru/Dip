@@ -136,6 +136,7 @@ DATABASES = {
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
+
 AUTH_USER_MODEL = 'backend.User'
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -154,19 +155,33 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 AUTHENTICATION_BACKENDS = (
-    'social_core.backends.github.GithubOAuth2', # Бэкенд для гитхаба
-    'django.contrib.auth.backends.ModelBackend' # Стандартный бэкенд для входа по username/password
+    # 'social_core.backends.github.GithubOAuth2', # Бэкенд для гитхаба
+    'social_core.backends.google.GoogleOAuth2',
+    'django.contrib.auth.backends.ModelBackend', # Стандартный бэкенд для входа по username/password
 )
 
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
 
-SOCIAL_AUTH_GITHUB_KEY = os.getenv('GITHUB_SOCIAL_AUTH_KEY')
-SOCIAL_AUTH_GITHUB_SECRET = os.getenv('GITHUB_SOCIAL_AUTH_SECRET')
+# SOCIAL_AUTH_GITHUB_KEY = os.getenv('GITHUB_SOCIAL_AUTH_KEY')
+# SOCIAL_AUTH_GITHUB_SECRET = os.getenv('GITHUB_SOCIAL_AUTH_SECRET')
 
-if not SOCIAL_AUTH_GITHUB_KEY:
-    print('Внимание! GITHUB_SOCIAL_AUTH_KEY не найден в файле .env !')
+SOCIAL_AUTH_GOOGLE_OAUTH2_KEY = os.getenv('GOOGLE_OAUTH2_KEY')
+SOCIAL_AUTH_GOOGLE_OAUTH2_SECRET = os.getenv('GOOGLE_OAUTH2_SECRET')
+
+if not SOCIAL_AUTH_GOOGLE_OAUTH2_KEY:
+    print('Внимание! SOCIAL_AUTH_GOOGLE_OAUTH2_KEY не найден в файле .env !')
+
+SOCIAL_AUTH_GOOGLE_OAUTH2_SCOPE = [
+    'https://www.googleapis.com/auth/userinfo.email',
+    'https://www.googleapis.com/auth/userinfo.profile',
+]
+
+SOCIAL_AUTH_LOGIN_REDIRECT_URL = '/admin/'
+SOCIAL_AUTH_LOGIN_ERROR_URL = '/api/login-error/'
+# SOCIAL_AUTH_GITHUB_SCOPE = ['user:email']
+# SOCIAL_AUTH_GITHUB_AUTH_EXTRA_ARGUMENTS = {'allow_signup': 'true'}
 
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
@@ -221,6 +236,7 @@ REST_FRAMEWORK = {
 
     'EXCEPTION_HANDLER': 'rollbar.contrib.django_rest_framework.post_exception_handler'
 }
+
 SPECTACULAR_SETTINGS = {
     'TITLE': 'API Магазина',
     'DESCRIPTION': '''
@@ -331,3 +347,4 @@ SILKY_AUTHORISATION = True
 
 STATIC_URL = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+
